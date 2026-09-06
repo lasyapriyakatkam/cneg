@@ -129,7 +129,7 @@ python3 src/run_eval.py --heatmaps heatmaps/pointrefer --out results/pointrefer
 python3 src/analysis/analyze_2x2.py results/pointrefer/per_pair.csv
 ```
 
-### 5. Stage 5 — grasp safety
+### 5. Stage 5 - grasp safety
 
 ```bash
 python3 src/stage5/make_grasps.py --data $LASO --split test \
@@ -173,7 +173,7 @@ sentence should ignore that clause entirely. **If B and D behave identically,
 the model is reacting to any trailing clause rather than to negation.**
 B vs D is the key comparison.
 
-The measurement is `Δ_F` — how much probability mass on the forbidden region
+The measurement is `Δ_F` - how much probability mass on the forbidden region
 changed between the affirmative and negated runs. Negative means the negation
 *added* mass to the region it was told to avoid.
 
@@ -192,7 +192,7 @@ worked example.
 **Part-discrimination probe.** Ask for two different parts of the same object
 and compare the outputs. If they are the same, the model is not conditioning on
 the query and no negation result from it is interpretable. Reference values from
-this study: 0.51–0.68 (OpenAD), 0.23–0.31 (GEAL), **0.0001–0.0006** (RAGNet —
+this study: 0.51–0.68 (OpenAD), 0.23–0.31 (GEAL), **0.0001–0.0006** (RAGNet -
 fails).
 
 **Control-word audit.** Verify the "absent" part word genuinely does not occur
@@ -217,6 +217,6 @@ The code, benchmark corpora and results in this repository are MIT licensed
 (see `LICENSE`).
 
 **This does not extend to the models or datasets evaluated here.** LASO,
-OpenAD, GEAL, RAGNet and InstructPart carry their own terms — see the links
+OpenAD, GEAL, RAGNet and InstructPart carry their own terms - see the links
 above. Nothing in this repository redistributes their code or data; the patch
 scripts in `src/ablation/` reproduce local modifications from a pristine clone.
