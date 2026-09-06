@@ -82,11 +82,11 @@ pip install transformers==4.31.0 sentencepiece peft==0.4.0 einops \
 
 Two upstream fixes are needed and are **not** shipped here:
 
-**LASO** — `data_utils/shapenetpart.py` line 25, set `data_root` to your dataset
+**LASO** - `data_utils/shapenetpart.py` line 25, set `data_root` to your dataset
 path. `eval_lyc.py` line 157, `pd.set_option('display.precision', 3)` (upstream
 has `'precision'`, which raises on modern pandas).
 
-**LASO** — `config/config_seen.yaml` was never released upstream. A working
+**LASO** - `config/config_seen.yaml` was never released upstream. A working
 reconstruction is at `configs/laso/config_seen.yaml`. Training with it
 reproduces the published numbers (AUC 0.871 vs 0.873; IoU 0.207 vs 0.208).
 
