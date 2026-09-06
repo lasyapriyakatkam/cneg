@@ -210,3 +210,13 @@ al., 2025) and InstructPart (Wan et al., ACL 2025) alongside this repository.
 Each upstream repository carries its own licence. Nothing here redistributes
 their code or data; the patch scripts reproduce local modifications from a
 pristine clone.
+
+## Licence
+
+The code, benchmark corpora and results in this repository are MIT licensed
+(see `LICENSE`).
+
+**This does not extend to the models or datasets evaluated here.** LASO,
+OpenAD, GEAL, RAGNet and InstructPart carry their own terms — see the links
+above. Nothing in this repository redistributes their code or data; the patch
+scripts in `src/ablation/` reproduce local modifications from a pristine clone.
