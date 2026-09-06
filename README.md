@@ -3,7 +3,7 @@
 **Do 3D part-affordance grounders obey negated instructions?**
 
 Ask a robot to *"hand me the knife, but not by the blade."* This benchmark
-measures whether the model deciding where to grasp actually avoids the blade —
+measures whether the model deciding where to grasp actually avoids the blade
 and whether failing to do so changes the grasp it selects.
 
 Master's project, Northeastern University.
