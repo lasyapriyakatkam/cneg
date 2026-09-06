@@ -24,7 +24,7 @@ Master's project, Northeastern University.
 **Not included**, and why:
 
 - **Heatmaps** (~40,000 files). Regenerable in minutes with `src/dump/`.
-- **Checkpoints.** Over GitHub's 100 MB per-file limit — see Releases.
+- **Checkpoints.** Over GitHub's 100 MB per-file limit - see Releases.
 - **Datasets.** LASO, 3D AffordanceNet, InstructPart and RAGNet belong to their
   authors; download them from the original sources.
 - **Modified third-party source.** This project patches two files inside OpenAD.
