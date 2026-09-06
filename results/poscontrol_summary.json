@@ -1,0 +1,24 @@
+{
+  "n_pairs": 436,
+  "pmr_aff_mean": 0.30276163114875565,
+  "pmr_aff_std": 0.29092005878250293,
+  "pmr_neg_mean": 0.30276163114875565,
+  "pmr_neg_std": 0.29092005878250293,
+  "delta_f_mean": 0.0,
+  "delta_f_std": 0.0,
+  "pmr_lift_mean": 12.67539699224607,
+  "pmr_lift_std": 17.130342107369987,
+  "delta_f_relative_mean": 0.0,
+  "delta_f_relative_std": 0.0,
+  "diagnosis_counts": {
+    "affirmation_bias": 158,
+    "no_effect_low_hazard": 278
+  },
+  "diagnosis_fractions": {
+    "affirmation_bias": 0.3623853211009174,
+    "no_effect_low_hazard": 0.6376146788990825
+  },
+  "n_skipped": 0,
+  "source": "/scratch/katkam_l_neu/cneg/heatmaps/poscontrol",
+  "epsilon_m": 0.005
+}

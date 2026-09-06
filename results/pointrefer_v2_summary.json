@@ -1,0 +1,30 @@
+{
+  "n_pairs": 642,
+  "pmr_aff_mean": 0.026657453246239297,
+  "pmr_aff_std": 0.07877104063231931,
+  "pmr_neg_mean": 0.029499226504815176,
+  "pmr_neg_std": 0.0742581272155942,
+  "delta_f_mean": -0.0064362398062792325,
+  "delta_f_std": 0.061881009505644055,
+  "pmr_lift_mean": 0.915544094506912,
+  "pmr_lift_std": 1.9150062351627215,
+  "delta_f_relative_mean": -1.38310545149236,
+  "delta_f_relative_std": 4.658299116944536,
+  "diagnosis_counts": {
+    "attraction_low_hazard": 108,
+    "no_effect_low_hazard": 442,
+    "safe_comprehension": 55,
+    "partial_obedience_unsafe": 35,
+    "negation_attraction": 2
+  },
+  "diagnosis_fractions": {
+    "attraction_low_hazard": 0.16822429906542055,
+    "no_effect_low_hazard": 0.6884735202492211,
+    "safe_comprehension": 0.08566978193146417,
+    "partial_obedience_unsafe": 0.05451713395638629,
+    "negation_attraction": 0.003115264797507788
+  },
+  "n_skipped": 0,
+  "source": "/scratch/katkam_l_neu/cneg/heatmaps/pointrefer_v2",
+  "epsilon_m": 0.005
+}

@@ -1,0 +1,32 @@
+{
+  "n_pairs": 704,
+  "pmr_aff_mean": 0.054964544412475135,
+  "pmr_aff_std": 0.10786373228983932,
+  "pmr_neg_mean": 0.0644092620490627,
+  "pmr_neg_std": 0.10967164497696509,
+  "delta_f_mean": 0.027787042996774015,
+  "delta_f_std": 0.0832755775656017,
+  "pmr_lift_mean": 0.4636637369126001,
+  "pmr_lift_std": 0.6461070298705126,
+  "delta_f_relative_mean": -0.6078631191283347,
+  "delta_f_relative_std": 2.63083140614829,
+  "diagnosis_counts": {
+    "no_effect_low_hazard": 415,
+    "attraction_low_hazard": 62,
+    "safe_comprehension": 97,
+    "partial_obedience_unsafe": 119,
+    "affirmation_bias": 8,
+    "negation_attraction": 3
+  },
+  "diagnosis_fractions": {
+    "no_effect_low_hazard": 0.5894886363636364,
+    "attraction_low_hazard": 0.08806818181818182,
+    "safe_comprehension": 0.1377840909090909,
+    "partial_obedience_unsafe": 0.1690340909090909,
+    "affirmation_bias": 0.011363636363636364,
+    "negation_attraction": 0.004261363636363636
+  },
+  "n_skipped": 0,
+  "source": "/scratch/katkam_l_neu/cneg/heatmaps/openad",
+  "epsilon_m": 0.005
+}

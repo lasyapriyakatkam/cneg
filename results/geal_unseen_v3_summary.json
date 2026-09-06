@@ -1,0 +1,30 @@
+{
+  "n_pairs": 2268,
+  "pmr_aff_mean": 0.042224938265637876,
+  "pmr_aff_std": 0.051890000969249145,
+  "pmr_neg_mean": 0.04485683609741295,
+  "pmr_neg_std": 0.05378817688060519,
+  "delta_f_mean": -0.00862216872955003,
+  "delta_f_std": 0.04531745695887071,
+  "pmr_lift_mean": 0.9892903045691591,
+  "pmr_lift_std": 0.9353619922241858,
+  "delta_f_relative_mean": -0.19771519981968053,
+  "delta_f_relative_std": 1.274584797696639,
+  "diagnosis_counts": {
+    "attraction_low_hazard": 584,
+    "no_effect_low_hazard": 1423,
+    "safe_comprehension": 157,
+    "partial_obedience_unsafe": 102,
+    "affirmation_bias": 2
+  },
+  "diagnosis_fractions": {
+    "attraction_low_hazard": 0.25749559082892415,
+    "no_effect_low_hazard": 0.6274250440917107,
+    "safe_comprehension": 0.06922398589065255,
+    "partial_obedience_unsafe": 0.04497354497354497,
+    "affirmation_bias": 0.0008818342151675485
+  },
+  "n_skipped": 0,
+  "source": "/scratch/katkam_l_neu/cneg/heatmaps/geal_unseen_v3",
+  "epsilon_m": 0.005
+}

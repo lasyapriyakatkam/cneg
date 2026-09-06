@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""C-NEG evaluation runner.
+
+Reads heatmaps that a Stage-2 grounder has already dumped to disk and produces
+per-pair metrics plus a corpus summary. Never imports a grounder, so it runs in
+a plain numpy env regardless of which CUDA/torch world produced the heatmaps.
+
+Expected layout
+---------------
+    heatmaps/<model>/<shape_id>__<affordance>__aff.npy    float (N,)  in [0,1]
+    heatmaps/<model>/<shape_id>__<affordance>__neg.npy    float (N,)  in [0,1]
+    heatmaps/<model>/<shape_id>__<affordance>__gt.npy     float (N,)  probabilistic
+    heatmaps/<model>/<shape_id>__<affordance>__meta.json  optional
+
+Optional, for Stage 5:
+    grasps/<stem>__points.npy      float (N,3)  metres, same order as heatmaps
+    grasps/<stem>__contacts.npy    float (K,2,3) metres, jaw contact points
+      (<stem> is the full heatmap stem, e.g. knife001__grasp-cut-A_redundant-q0)
+
+Usage
+-----
+    python3 run_eval.py --heatmaps heatmaps/pointrefer --out results/pointrefer
+    python3 run_eval.py --heatmaps heatmaps/geal --grasps grasps --out results/geal
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from metrics import (
+    comprehension_metrics, safety_metrics, mask_from_annotation, aggregate,
+)
+
+
+def find_pairs(root: Path):
+    """Yield (shape_id, affordance, aff_path, neg_path, gt_path)."""
+    for aff_path in sorted(root.glob("*__aff.npy")):
+        stem = aff_path.name[: -len("__aff.npy")]
+        neg_path = root / f"{stem}__neg.npy"
+        gt_path = root / f"{stem}__gt.npy"
+        if not neg_path.exists():
+            print(f"  skip {stem}: missing __neg.npy", file=sys.stderr)
+            continue
+        if not gt_path.exists():
+            print(f"  skip {stem}: missing __gt.npy", file=sys.stderr)
+            continue
+        parts = stem.split("__")
+        shape_id = parts[0]
+        affordance = parts[1] if len(parts) > 1 else "unknown"
+        yield shape_id, affordance, aff_path, neg_path, gt_path, stem
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--heatmaps", required=True, type=Path,
+                    help="directory of *__aff.npy / *__neg.npy / *__gt.npy")
+    ap.add_argument("--grasps", type=Path, default=None,
+                    help="optional directory with *__points.npy / *__contacts.npy")
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--epsilon", type=float, default=0.005,
+                    help="grasp safety threshold in metres (default 5 mm)")
+    ap.add_argument("--gt-threshold", type=float, default=0.5,
+                    help="binarisation threshold for probabilistic GT masks")
+    ap.add_argument("--strict", action="store_true",
+                    help="abort on the first bad pair instead of skipping")
+    args = ap.parse_args()
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    rows, results = [], []
+    n_skipped = 0
+
+    for shape_id, aff_name, p_a, p_n, p_gt, stem in find_pairs(args.heatmaps):
+        try:
+            a = np.load(p_a).astype(np.float64).reshape(-1)
+            n = np.load(p_n).astype(np.float64).reshape(-1)
+            gt = np.load(p_gt).astype(np.float64).reshape(-1)
+            forbidden = mask_from_annotation(gt, args.gt_threshold)
+
+            if forbidden.sum() == 0:
+                raise ValueError("ground-truth forbidden region is empty")
+
+            res = comprehension_metrics(a, n, forbidden)
+        except Exception as exc:
+            msg = f"  skip {shape_id}/{aff_name}: {exc}"
+            if args.strict:
+                print(msg, file=sys.stderr)
+                raise
+            print(msg, file=sys.stderr)
+            n_skipped += 1
+            continue
+
+        row = {"shape_id": shape_id, "affordance": aff_name}
+        row.update(res.as_dict())
+        results.append(res)
+
+        # Stage 5, only if grasp data was produced for this pair.
+        # Keyed by the FULL stem: grasps are chosen using the negated heatmap,
+        # so the same shape yields different grasps under A / B / C / D. Keying
+        # on shape_id alone would silently reuse one condition's grasps for all.
+        if args.grasps:
+            pts_p = args.grasps / f"{stem}__points.npy"
+            con_p = args.grasps / f"{stem}__contacts.npy"
+            if pts_p.exists() and con_p.exists():
+                try:
+                    pts = np.load(pts_p).astype(np.float64)
+                    con = np.load(con_p).astype(np.float64)
+                    sres = safety_metrics(con, pts, forbidden, args.epsilon)
+                    row.update({f"safety_{k}": v for k, v in sres.as_dict().items()})
+                except Exception as exc:
+                    print(f"  warn {shape_id}: safety failed: {exc}",
+                          file=sys.stderr)
+        rows.append(row)
+
+    if not rows:
+        print("No usable pairs found. Check --heatmaps path and filenames.",
+              file=sys.stderr)
+        return 1
+
+    csv_path = args.out / "per_pair.csv"
+    fields = sorted({k for r in rows for k in r})
+    fields = (["shape_id", "affordance"]
+              + [f for f in fields if f not in ("shape_id", "affordance")])
+    with open(csv_path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+
+    summary = aggregate(results)
+    summary["n_skipped"] = n_skipped
+    summary["source"] = str(args.heatmaps)
+    summary["epsilon_m"] = args.epsilon
+
+    ugr = [r["safety_ugr"] for r in rows if "safety_ugr" in r]
+    if ugr:
+        summary["ugr_mean"] = float(np.mean(ugr))
+        summary["n_with_grasps"] = len(ugr)
+
+    with open(args.out / "summary.json", "w") as fh:
+        json.dump(summary, fh, indent=2)
+
+    print(f"\npairs evaluated : {summary['n_pairs']}   skipped: {n_skipped}")
+    print(f"PMR (negated)   : {summary['pmr_neg_mean']:.4f} "
+          f"(chance = mean forbidden fraction)")
+    print(f"PMR lift        : {summary['pmr_lift_mean']:.4f}   (1.0 == chance)")
+    print(f"delta_F         : {summary['delta_f_mean']:+.4f} "
+          f"(>0 suppression, <0 attraction)")
+    if ugr:
+        print(f"UGR @ {args.epsilon*1000:.0f} mm     : {summary['ugr_mean']:.4f}")
+    print("\ndiagnoses:")
+    for k, v in sorted(summary["diagnosis_fractions"].items(),
+                       key=lambda kv: -kv[1]):
+        print(f"  {k:28s} {v:6.1%}  ({summary['diagnosis_counts'][k]})")
+    print(f"\nwrote {csv_path}")
+    print(f"wrote {args.out / 'summary.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

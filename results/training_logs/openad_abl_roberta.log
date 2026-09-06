@@ -1,0 +1,1660 @@
+Use 1 GPUs: 0
+Set seed to 1
+Use 1 GPUs: 0
+Set seed to 1
+Use 1 GPUs: 0
+Set seed to 1
+Epoch(0) begin training........
+Train(0), loss: 1.493688, time: 110 s
+Epoch(0) begin validating......
+eval point avg class IoU: 0.220773
+eval point accuracy: 0.577847
+eval point avg class acc: 0.429617
+------- IoU --------
+class grasp, IoU: 0.239 
+class contain, IoU: 0.281 
+class lift, IoU: 0.000 
+class openable, IoU: 0.135 
+class layable, IoU: 0.000 
+class sittable, IoU: 0.552 
+class support, IoU: 0.507 
+class wrap_grasp, IoU: 0.178 
+class pourable, IoU: 0.218 
+class move, IoU: 0.447 
+class displaY, IoU: 0.322 
+class pushable, IoU: 0.000 
+class pull, IoU: 0.000 
+class listen, IoU: 0.139 
+class wear, IoU: 0.163 
+class press, IoU: 0.285 
+class cut, IoU: 0.284 
+class stab, IoU: 0.000 
+class none, IoU: 0.444 
+
+Saving model......
+Best mIoU: 0.220773
+Epoch(1) begin training........
+Train(1), loss: 1.204744, time: 108 s
+Epoch(1) begin validating......
+eval point avg class IoU: 0.281934
+eval point accuracy: 0.654889
+eval point avg class acc: 0.441176
+------- IoU --------
+class grasp, IoU: 0.349 
+class contain, IoU: 0.354 
+class lift, IoU: 0.000 
+class openable, IoU: 0.100 
+class layable, IoU: 0.013 
+class sittable, IoU: 0.545 
+class support, IoU: 0.511 
+class wrap_grasp, IoU: 0.312 
+class pourable, IoU: 0.220 
+class move, IoU: 0.431 
+class displaY, IoU: 0.408 
+class pushable, IoU: 0.000 
+class pull, IoU: 0.000 
+class listen, IoU: 0.316 
+class wear, IoU: 0.340 
+class press, IoU: 0.390 
+class cut, IoU: 0.492 
+class stab, IoU: 0.000 
+class none, IoU: 0.576 
+
+Saving model......
+Best mIoU: 0.281934
+Epoch(2) begin training........
+Train(2), loss: 1.104586, time: 108 s
+Epoch(2) begin validating......
+eval point avg class IoU: 0.298670
+eval point accuracy: 0.621769
+eval point avg class acc: 0.531078
+------- IoU --------
+class grasp, IoU: 0.326 
+class contain, IoU: 0.347 
+class lift, IoU: 0.000 
+class openable, IoU: 0.177 
+class layable, IoU: 0.193 
+class sittable, IoU: 0.535 
+class support, IoU: 0.476 
+class wrap_grasp, IoU: 0.284 
+class pourable, IoU: 0.315 
+class move, IoU: 0.472 
+class displaY, IoU: 0.420 
+class pushable, IoU: 0.173 
+class pull, IoU: 0.000 
+class listen, IoU: 0.473 
+class wear, IoU: 0.344 
+class press, IoU: 0.214 
+class cut, IoU: 0.429 
+class stab, IoU: 0.000 
+class none, IoU: 0.499 
+
+Saving model......
+Best mIoU: 0.298670
+Epoch(3) begin training........
+Train(3), loss: 1.043149, time: 109 s
+Epoch(3) begin validating......
+eval point avg class IoU: 0.294490
+eval point accuracy: 0.601761
+eval point avg class acc: 0.547332
+------- IoU --------
+class grasp, IoU: 0.372 
+class contain, IoU: 0.249 
+class lift, IoU: 0.000 
+class openable, IoU: 0.182 
+class layable, IoU: 0.185 
+class sittable, IoU: 0.503 
+class support, IoU: 0.499 
+class wrap_grasp, IoU: 0.308 
+class pourable, IoU: 0.296 
+class move, IoU: 0.442 
+class displaY, IoU: 0.495 
+class pushable, IoU: 0.166 
+class pull, IoU: 0.000 
+class listen, IoU: 0.370 
+class wear, IoU: 0.149 
+class press, IoU: 0.388 
+class cut, IoU: 0.494 
+class stab, IoU: 0.045 
+class none, IoU: 0.453 
+
+Epoch(4) begin training........
+Train(4), loss: 1.014989, time: 109 s
+Epoch(4) begin validating......
+eval point avg class IoU: 0.293847
+eval point accuracy: 0.591575
+eval point avg class acc: 0.592811
+------- IoU --------
+class grasp, IoU: 0.334 
+class contain, IoU: 0.356 
+class lift, IoU: 0.000 
+class openable, IoU: 0.180 
+class layable, IoU: 0.209 
+class sittable, IoU: 0.559 
+class support, IoU: 0.489 
+class wrap_grasp, IoU: 0.348 
+class pourable, IoU: 0.349 
+class move, IoU: 0.305 
+class displaY, IoU: 0.319 
+class pushable, IoU: 0.262 
+class pull, IoU: 0.000 
+class listen, IoU: 0.343 
+class wear, IoU: 0.300 
+class press, IoU: 0.232 
+class cut, IoU: 0.389 
+class stab, IoU: 0.119 
+class none, IoU: 0.490 
+
+Epoch(5) begin training........
+Train(5), loss: 0.981678, time: 109 s
+Epoch(5) begin validating......
+eval point avg class IoU: 0.345222
+eval point accuracy: 0.662141
+eval point avg class acc: 0.564307
+------- IoU --------
+class grasp, IoU: 0.366 
+class contain, IoU: 0.376 
+class lift, IoU: 0.060 
+class openable, IoU: 0.190 
+class layable, IoU: 0.348 
+class sittable, IoU: 0.574 
+class support, IoU: 0.493 
+class wrap_grasp, IoU: 0.365 
+class pourable, IoU: 0.379 
+class move, IoU: 0.456 
+class displaY, IoU: 0.441 
+class pushable, IoU: 0.309 
+class pull, IoU: 0.024 
+class listen, IoU: 0.423 
+class wear, IoU: 0.318 
+class press, IoU: 0.346 
+class cut, IoU: 0.520 
+class stab, IoU: 0.000 
+class none, IoU: 0.570 
+
+Saving model......
+Best mIoU: 0.345222
+Epoch(6) begin training........
+Train(6), loss: 0.965499, time: 108 s
+Epoch(6) begin validating......
+eval point avg class IoU: 0.346540
+eval point accuracy: 0.652519
+eval point avg class acc: 0.579386
+------- IoU --------
+class grasp, IoU: 0.386 
+class contain, IoU: 0.366 
+class lift, IoU: 0.093 
+class openable, IoU: 0.143 
+class layable, IoU: 0.253 
+class sittable, IoU: 0.569 
+class support, IoU: 0.507 
+class wrap_grasp, IoU: 0.368 
+class pourable, IoU: 0.389 
+class move, IoU: 0.472 
+class displaY, IoU: 0.508 
+class pushable, IoU: 0.222 
+class pull, IoU: 0.000 
+class listen, IoU: 0.458 
+class wear, IoU: 0.363 
+class press, IoU: 0.391 
+class cut, IoU: 0.458 
+class stab, IoU: 0.110 
+class none, IoU: 0.528 
+
+Saving model......
+Best mIoU: 0.346540
+Epoch(7) begin training........
+Train(7), loss: 0.946123, time: 108 s
+Epoch(7) begin validating......
+eval point avg class IoU: 0.353333
+eval point accuracy: 0.662811
+eval point avg class acc: 0.612129
+------- IoU --------
+class grasp, IoU: 0.394 
+class contain, IoU: 0.398 
+class lift, IoU: 0.140 
+class openable, IoU: 0.133 
+class layable, IoU: 0.253 
+class sittable, IoU: 0.564 
+class support, IoU: 0.518 
+class wrap_grasp, IoU: 0.355 
+class pourable, IoU: 0.409 
+class move, IoU: 0.400 
+class displaY, IoU: 0.481 
+class pushable, IoU: 0.228 
+class pull, IoU: 0.000 
+class listen, IoU: 0.394 
+class wear, IoU: 0.321 
+class press, IoU: 0.332 
+class cut, IoU: 0.497 
+class stab, IoU: 0.316 
+class none, IoU: 0.580 
+
+Saving model......
+Best mIoU: 0.353333
+Epoch(8) begin training........
+Train(8), loss: 0.933710, time: 109 s
+Epoch(8) begin validating......
+eval point avg class IoU: 0.355244
+eval point accuracy: 0.651958
+eval point avg class acc: 0.600113
+------- IoU --------
+class grasp, IoU: 0.348 
+class contain, IoU: 0.380 
+class lift, IoU: 0.279 
+class openable, IoU: 0.163 
+class layable, IoU: 0.426 
+class sittable, IoU: 0.581 
+class support, IoU: 0.517 
+class wrap_grasp, IoU: 0.349 
+class pourable, IoU: 0.383 
+class move, IoU: 0.424 
+class displaY, IoU: 0.497 
+class pushable, IoU: 0.166 
+class pull, IoU: 0.000 
+class listen, IoU: 0.398 
+class wear, IoU: 0.269 
+class press, IoU: 0.344 
+class cut, IoU: 0.516 
+class stab, IoU: 0.156 
+class none, IoU: 0.554 
+
+Saving model......
+Best mIoU: 0.355244
+Epoch(9) begin training........
+Train(9), loss: 0.926505, time: 109 s
+Epoch(9) begin validating......
+eval point avg class IoU: 0.356024
+eval point accuracy: 0.643237
+eval point avg class acc: 0.656631
+------- IoU --------
+class grasp, IoU: 0.360 
+class contain, IoU: 0.379 
+class lift, IoU: 0.150 
+class openable, IoU: 0.214 
+class layable, IoU: 0.227 
+class sittable, IoU: 0.557 
+class support, IoU: 0.518 
+class wrap_grasp, IoU: 0.400 
+class pourable, IoU: 0.385 
+class move, IoU: 0.427 
+class displaY, IoU: 0.475 
+class pushable, IoU: 0.239 
+class pull, IoU: 0.000 
+class listen, IoU: 0.456 
+class wear, IoU: 0.360 
+class press, IoU: 0.261 
+class cut, IoU: 0.568 
+class stab, IoU: 0.262 
+class none, IoU: 0.529 
+
+Saving model......
+Best mIoU: 0.356024
+Epoch(10) begin training........
+Train(10), loss: 0.907649, time: 109 s
+Epoch(10) begin validating......
+eval point avg class IoU: 0.357801
+eval point accuracy: 0.643830
+eval point avg class acc: 0.613465
+------- IoU --------
+class grasp, IoU: 0.387 
+class contain, IoU: 0.355 
+class lift, IoU: 0.140 
+class openable, IoU: 0.197 
+class layable, IoU: 0.299 
+class sittable, IoU: 0.578 
+class support, IoU: 0.517 
+class wrap_grasp, IoU: 0.336 
+class pourable, IoU: 0.354 
+class move, IoU: 0.352 
+class displaY, IoU: 0.515 
+class pushable, IoU: 0.214 
+class pull, IoU: 0.022 
+class listen, IoU: 0.461 
+class wear, IoU: 0.313 
+class press, IoU: 0.415 
+class cut, IoU: 0.540 
+class stab, IoU: 0.245 
+class none, IoU: 0.559 
+
+Saving model......
+Best mIoU: 0.357801
+Epoch(11) begin training........
+Train(11), loss: 0.907758, time: 109 s
+Epoch(11) begin validating......
+eval point avg class IoU: 0.338815
+eval point accuracy: 0.602928
+eval point avg class acc: 0.670444
+------- IoU --------
+class grasp, IoU: 0.381 
+class contain, IoU: 0.404 
+class lift, IoU: 0.243 
+class openable, IoU: 0.213 
+class layable, IoU: 0.302 
+class sittable, IoU: 0.569 
+class support, IoU: 0.478 
+class wrap_grasp, IoU: 0.341 
+class pourable, IoU: 0.341 
+class move, IoU: 0.461 
+class displaY, IoU: 0.359 
+class pushable, IoU: 0.205 
+class pull, IoU: 0.000 
+class listen, IoU: 0.445 
+class wear, IoU: 0.122 
+class press, IoU: 0.267 
+class cut, IoU: 0.526 
+class stab, IoU: 0.341 
+class none, IoU: 0.441 
+
+Epoch(12) begin training........
+Train(12), loss: 0.897790, time: 108 s
+Epoch(12) begin validating......
+eval point avg class IoU: 0.355665
+eval point accuracy: 0.641127
+eval point avg class acc: 0.648181
+------- IoU --------
+class grasp, IoU: 0.343 
+class contain, IoU: 0.349 
+class lift, IoU: 0.119 
+class openable, IoU: 0.211 
+class layable, IoU: 0.300 
+class sittable, IoU: 0.576 
+class support, IoU: 0.512 
+class wrap_grasp, IoU: 0.375 
+class pourable, IoU: 0.344 
+class move, IoU: 0.459 
+class displaY, IoU: 0.490 
+class pushable, IoU: 0.224 
+class pull, IoU: 0.000 
+class listen, IoU: 0.397 
+class wear, IoU: 0.314 
+class press, IoU: 0.290 
+class cut, IoU: 0.576 
+class stab, IoU: 0.360 
+class none, IoU: 0.518 
+
+Epoch(13) begin training........
+Train(13), loss: 0.896792, time: 108 s
+Epoch(13) begin validating......
+eval point avg class IoU: 0.365673
+eval point accuracy: 0.669756
+eval point avg class acc: 0.639150
+------- IoU --------
+class grasp, IoU: 0.403 
+class contain, IoU: 0.399 
+class lift, IoU: 0.064 
+class openable, IoU: 0.189 
+class layable, IoU: 0.278 
+class sittable, IoU: 0.589 
+class support, IoU: 0.525 
+class wrap_grasp, IoU: 0.325 
+class pourable, IoU: 0.405 
+class move, IoU: 0.432 
+class displaY, IoU: 0.495 
+class pushable, IoU: 0.265 
+class pull, IoU: 0.000 
+class listen, IoU: 0.456 
+class wear, IoU: 0.373 
+class press, IoU: 0.338 
+class cut, IoU: 0.531 
+class stab, IoU: 0.300 
+class none, IoU: 0.580 
+
+Saving model......
+Best mIoU: 0.365673
+Epoch(14) begin training........
+Train(14), loss: 0.879840, time: 109 s
+Epoch(14) begin validating......
+eval point avg class IoU: 0.356156
+eval point accuracy: 0.667685
+eval point avg class acc: 0.632641
+------- IoU --------
+class grasp, IoU: 0.383 
+class contain, IoU: 0.411 
+class lift, IoU: 0.082 
+class openable, IoU: 0.190 
+class layable, IoU: 0.283 
+class sittable, IoU: 0.586 
+class support, IoU: 0.526 
+class wrap_grasp, IoU: 0.385 
+class pourable, IoU: 0.392 
+class move, IoU: 0.442 
+class displaY, IoU: 0.511 
+class pushable, IoU: 0.271 
+class pull, IoU: 0.038 
+class listen, IoU: 0.419 
+class wear, IoU: 0.341 
+class press, IoU: 0.327 
+class cut, IoU: 0.489 
+class stab, IoU: 0.120 
+class none, IoU: 0.571 
+
+Epoch(15) begin training........
+Train(15), loss: 0.870055, time: 108 s
+Epoch(15) begin validating......
+eval point avg class IoU: 0.384138
+eval point accuracy: 0.679015
+eval point avg class acc: 0.619488
+------- IoU --------
+class grasp, IoU: 0.408 
+class contain, IoU: 0.378 
+class lift, IoU: 0.234 
+class openable, IoU: 0.165 
+class layable, IoU: 0.406 
+class sittable, IoU: 0.587 
+class support, IoU: 0.510 
+class wrap_grasp, IoU: 0.407 
+class pourable, IoU: 0.390 
+class move, IoU: 0.469 
+class displaY, IoU: 0.509 
+class pushable, IoU: 0.225 
+class pull, IoU: 0.000 
+class listen, IoU: 0.469 
+class wear, IoU: 0.371 
+class press, IoU: 0.381 
+class cut, IoU: 0.498 
+class stab, IoU: 0.303 
+class none, IoU: 0.589 
+
+Saving model......
+Best mIoU: 0.384138
+Epoch(16) begin training........
+Train(16), loss: 0.870360, time: 109 s
+Epoch(16) begin validating......
+eval point avg class IoU: 0.355049
+eval point accuracy: 0.652007
+eval point avg class acc: 0.654129
+------- IoU --------
+class grasp, IoU: 0.400 
+class contain, IoU: 0.404 
+class lift, IoU: 0.146 
+class openable, IoU: 0.236 
+class layable, IoU: 0.293 
+class sittable, IoU: 0.534 
+class support, IoU: 0.519 
+class wrap_grasp, IoU: 0.408 
+class pourable, IoU: 0.392 
+class move, IoU: 0.460 
+class displaY, IoU: 0.455 
+class pushable, IoU: 0.210 
+class pull, IoU: 0.000 
+class listen, IoU: 0.378 
+class wear, IoU: 0.302 
+class press, IoU: 0.373 
+class cut, IoU: 0.480 
+class stab, IoU: 0.217 
+class none, IoU: 0.536 
+
+Epoch(17) begin training........
+Train(17), loss: 0.866121, time: 108 s
+Epoch(17) begin validating......
+eval point avg class IoU: 0.359610
+eval point accuracy: 0.650736
+eval point avg class acc: 0.676939
+------- IoU --------
+class grasp, IoU: 0.414 
+class contain, IoU: 0.411 
+class lift, IoU: 0.254 
+class openable, IoU: 0.230 
+class layable, IoU: 0.231 
+class sittable, IoU: 0.591 
+class support, IoU: 0.521 
+class wrap_grasp, IoU: 0.386 
+class pourable, IoU: 0.421 
+class move, IoU: 0.453 
+class displaY, IoU: 0.449 
+class pushable, IoU: 0.105 
+class pull, IoU: 0.000 
+class listen, IoU: 0.421 
+class wear, IoU: 0.382 
+class press, IoU: 0.269 
+class cut, IoU: 0.440 
+class stab, IoU: 0.318 
+class none, IoU: 0.535 
+
+Epoch(18) begin training........
+Train(18), loss: 0.863144, time: 109 s
+Epoch(18) begin validating......
+eval point avg class IoU: 0.360730
+eval point accuracy: 0.660004
+eval point avg class acc: 0.659773
+------- IoU --------
+class grasp, IoU: 0.385 
+class contain, IoU: 0.417 
+class lift, IoU: 0.079 
+class openable, IoU: 0.226 
+class layable, IoU: 0.280 
+class sittable, IoU: 0.586 
+class support, IoU: 0.526 
+class wrap_grasp, IoU: 0.408 
+class pourable, IoU: 0.383 
+class move, IoU: 0.465 
+class displaY, IoU: 0.517 
+class pushable, IoU: 0.173 
+class pull, IoU: 0.004 
+class listen, IoU: 0.463 
+class wear, IoU: 0.350 
+class press, IoU: 0.321 
+class cut, IoU: 0.452 
+class stab, IoU: 0.274 
+class none, IoU: 0.543 
+
+Epoch(19) begin training........
+Train(19), loss: 0.856526, time: 108 s
+Epoch(19) begin validating......
+eval point avg class IoU: 0.359759
+eval point accuracy: 0.669076
+eval point avg class acc: 0.639816
+------- IoU --------
+class grasp, IoU: 0.395 
+class contain, IoU: 0.386 
+class lift, IoU: 0.057 
+class openable, IoU: 0.143 
+class layable, IoU: 0.243 
+class sittable, IoU: 0.589 
+class support, IoU: 0.526 
+class wrap_grasp, IoU: 0.387 
+class pourable, IoU: 0.382 
+class move, IoU: 0.460 
+class displaY, IoU: 0.481 
+class pushable, IoU: 0.136 
+class pull, IoU: 0.000 
+class listen, IoU: 0.428 
+class wear, IoU: 0.361 
+class press, IoU: 0.408 
+class cut, IoU: 0.530 
+class stab, IoU: 0.350 
+class none, IoU: 0.573 
+
+Epoch(20) begin training........
+Train(20), loss: 0.815572, time: 109 s
+Epoch(20) begin validating......
+eval point avg class IoU: 0.364587
+eval point accuracy: 0.649693
+eval point avg class acc: 0.685378
+------- IoU --------
+class grasp, IoU: 0.415 
+class contain, IoU: 0.415 
+class lift, IoU: 0.068 
+class openable, IoU: 0.248 
+class layable, IoU: 0.306 
+class sittable, IoU: 0.583 
+class support, IoU: 0.530 
+class wrap_grasp, IoU: 0.428 
+class pourable, IoU: 0.395 
+class move, IoU: 0.464 
+class displaY, IoU: 0.468 
+class pushable, IoU: 0.208 
+class pull, IoU: 0.000 
+class listen, IoU: 0.454 
+class wear, IoU: 0.346 
+class press, IoU: 0.267 
+class cut, IoU: 0.482 
+class stab, IoU: 0.341 
+class none, IoU: 0.507 
+
+Epoch(21) begin training........
+Train(21), loss: 0.802150, time: 109 s
+Epoch(21) begin validating......
+eval point avg class IoU: 0.380522
+eval point accuracy: 0.666893
+eval point avg class acc: 0.671471
+------- IoU --------
+class grasp, IoU: 0.428 
+class contain, IoU: 0.424 
+class lift, IoU: 0.243 
+class openable, IoU: 0.230 
+class layable, IoU: 0.278 
+class sittable, IoU: 0.576 
+class support, IoU: 0.520 
+class wrap_grasp, IoU: 0.416 
+class pourable, IoU: 0.394 
+class move, IoU: 0.471 
+class displaY, IoU: 0.529 
+class pushable, IoU: 0.264 
+class pull, IoU: 0.000 
+class listen, IoU: 0.427 
+class wear, IoU: 0.376 
+class press, IoU: 0.347 
+class cut, IoU: 0.515 
+class stab, IoU: 0.235 
+class none, IoU: 0.556 
+
+Epoch(22) begin training........
+Train(22), loss: 0.797618, time: 109 s
+Epoch(22) begin validating......
+eval point avg class IoU: 0.385064
+eval point accuracy: 0.671831
+eval point avg class acc: 0.683016
+------- IoU --------
+class grasp, IoU: 0.401 
+class contain, IoU: 0.420 
+class lift, IoU: 0.103 
+class openable, IoU: 0.245 
+class layable, IoU: 0.321 
+class sittable, IoU: 0.589 
+class support, IoU: 0.522 
+class wrap_grasp, IoU: 0.428 
+class pourable, IoU: 0.418 
+class move, IoU: 0.474 
+class displaY, IoU: 0.485 
+class pushable, IoU: 0.207 
+class pull, IoU: 0.038 
+class listen, IoU: 0.459 
+class wear, IoU: 0.395 
+class press, IoU: 0.342 
+class cut, IoU: 0.503 
+class stab, IoU: 0.404 
+class none, IoU: 0.562 
+
+Saving model......
+Best mIoU: 0.385064
+Epoch(23) begin training........
+Train(23), loss: 0.796713, time: 110 s
+Epoch(23) begin validating......
+eval point avg class IoU: 0.384986
+eval point accuracy: 0.683142
+eval point avg class acc: 0.645761
+------- IoU --------
+class grasp, IoU: 0.419 
+class contain, IoU: 0.413 
+class lift, IoU: 0.146 
+class openable, IoU: 0.232 
+class layable, IoU: 0.324 
+class sittable, IoU: 0.582 
+class support, IoU: 0.532 
+class wrap_grasp, IoU: 0.426 
+class pourable, IoU: 0.426 
+class move, IoU: 0.462 
+class displaY, IoU: 0.508 
+class pushable, IoU: 0.297 
+class pull, IoU: 0.054 
+class listen, IoU: 0.467 
+class wear, IoU: 0.379 
+class press, IoU: 0.351 
+class cut, IoU: 0.529 
+class stab, IoU: 0.182 
+class none, IoU: 0.587 
+
+Epoch(24) begin training........
+Train(24), loss: 0.793459, time: 109 s
+Epoch(24) begin validating......
+eval point avg class IoU: 0.379577
+eval point accuracy: 0.667399
+eval point avg class acc: 0.683345
+------- IoU --------
+class grasp, IoU: 0.421 
+class contain, IoU: 0.392 
+class lift, IoU: 0.119 
+class openable, IoU: 0.246 
+class layable, IoU: 0.279 
+class sittable, IoU: 0.560 
+class support, IoU: 0.532 
+class wrap_grasp, IoU: 0.424 
+class pourable, IoU: 0.425 
+class move, IoU: 0.432 
+class displaY, IoU: 0.511 
+class pushable, IoU: 0.239 
+class pull, IoU: 0.000 
+class listen, IoU: 0.449 
+class wear, IoU: 0.374 
+class press, IoU: 0.318 
+class cut, IoU: 0.546 
+class stab, IoU: 0.377 
+class none, IoU: 0.570 
+
+Epoch(25) begin training........
+Train(25), loss: 0.788552, time: 109 s
+Epoch(25) begin validating......
+eval point avg class IoU: 0.376653
+eval point accuracy: 0.677095
+eval point avg class acc: 0.647553
+------- IoU --------
+class grasp, IoU: 0.398 
+class contain, IoU: 0.406 
+class lift, IoU: 0.103 
+class openable, IoU: 0.203 
+class layable, IoU: 0.336 
+class sittable, IoU: 0.588 
+class support, IoU: 0.524 
+class wrap_grasp, IoU: 0.416 
+class pourable, IoU: 0.402 
+class move, IoU: 0.432 
+class displaY, IoU: 0.512 
+class pushable, IoU: 0.238 
+class pull, IoU: 0.027 
+class listen, IoU: 0.404 
+class wear, IoU: 0.424 
+class press, IoU: 0.401 
+class cut, IoU: 0.403 
+class stab, IoU: 0.345 
+class none, IoU: 0.592 
+
+Epoch(26) begin training........
+Train(26), loss: 0.788783, time: 109 s
+Epoch(26) begin validating......
+eval point avg class IoU: 0.364984
+eval point accuracy: 0.653843
+eval point avg class acc: 0.674930
+------- IoU --------
+class grasp, IoU: 0.405 
+class contain, IoU: 0.397 
+class lift, IoU: 0.149 
+class openable, IoU: 0.261 
+class layable, IoU: 0.251 
+class sittable, IoU: 0.573 
+class support, IoU: 0.524 
+class wrap_grasp, IoU: 0.428 
+class pourable, IoU: 0.397 
+class move, IoU: 0.460 
+class displaY, IoU: 0.503 
+class pushable, IoU: 0.227 
+class pull, IoU: 0.000 
+class listen, IoU: 0.496 
+class wear, IoU: 0.313 
+class press, IoU: 0.274 
+class cut, IoU: 0.490 
+class stab, IoU: 0.260 
+class none, IoU: 0.528 
+
+Epoch(27) begin training........
+Train(27), loss: 0.788929, time: 108 s
+Epoch(27) begin validating......
+eval point avg class IoU: 0.382872
+eval point accuracy: 0.673228
+eval point avg class acc: 0.671007
+------- IoU --------
+class grasp, IoU: 0.435 
+class contain, IoU: 0.407 
+class lift, IoU: 0.085 
+class openable, IoU: 0.257 
+class layable, IoU: 0.247 
+class sittable, IoU: 0.588 
+class support, IoU: 0.530 
+class wrap_grasp, IoU: 0.421 
+class pourable, IoU: 0.431 
+class move, IoU: 0.423 
+class displaY, IoU: 0.517 
+class pushable, IoU: 0.267 
+class pull, IoU: 0.000 
+class listen, IoU: 0.500 
+class wear, IoU: 0.397 
+class press, IoU: 0.336 
+class cut, IoU: 0.515 
+class stab, IoU: 0.339 
+class none, IoU: 0.580 
+
+Epoch(28) begin training........
+Train(28), loss: 0.785186, time: 108 s
+Epoch(28) begin validating......
+eval point avg class IoU: 0.381627
+eval point accuracy: 0.675249
+eval point avg class acc: 0.681919
+------- IoU --------
+class grasp, IoU: 0.431 
+class contain, IoU: 0.420 
+class lift, IoU: 0.082 
+class openable, IoU: 0.256 
+class layable, IoU: 0.351 
+class sittable, IoU: 0.559 
+class support, IoU: 0.528 
+class wrap_grasp, IoU: 0.436 
+class pourable, IoU: 0.416 
+class move, IoU: 0.452 
+class displaY, IoU: 0.522 
+class pushable, IoU: 0.264 
+class pull, IoU: 0.000 
+class listen, IoU: 0.471 
+class wear, IoU: 0.374 
+class press, IoU: 0.386 
+class cut, IoU: 0.464 
+class stab, IoU: 0.261 
+class none, IoU: 0.576 
+
+Epoch(29) begin training........
+Train(29), loss: 0.787573, time: 108 s
+Epoch(29) begin validating......
+eval point avg class IoU: 0.392314
+eval point accuracy: 0.683154
+eval point avg class acc: 0.651607
+------- IoU --------
+class grasp, IoU: 0.416 
+class contain, IoU: 0.431 
+class lift, IoU: 0.100 
+class openable, IoU: 0.233 
+class layable, IoU: 0.291 
+class sittable, IoU: 0.589 
+class support, IoU: 0.520 
+class wrap_grasp, IoU: 0.432 
+class pourable, IoU: 0.422 
+class move, IoU: 0.456 
+class displaY, IoU: 0.505 
+class pushable, IoU: 0.267 
+class pull, IoU: 0.047 
+class listen, IoU: 0.476 
+class wear, IoU: 0.363 
+class press, IoU: 0.346 
+class cut, IoU: 0.607 
+class stab, IoU: 0.362 
+class none, IoU: 0.591 
+
+Saving model......
+Best mIoU: 0.392314
+Epoch(30) begin training........
+Train(30), loss: 0.783201, time: 108 s
+Epoch(30) begin validating......
+eval point avg class IoU: 0.374177
+eval point accuracy: 0.669107
+eval point avg class acc: 0.660110
+------- IoU --------
+class grasp, IoU: 0.431 
+class contain, IoU: 0.422 
+class lift, IoU: 0.093 
+class openable, IoU: 0.156 
+class layable, IoU: 0.325 
+class sittable, IoU: 0.586 
+class support, IoU: 0.523 
+class wrap_grasp, IoU: 0.423 
+class pourable, IoU: 0.417 
+class move, IoU: 0.473 
+class displaY, IoU: 0.498 
+class pushable, IoU: 0.200 
+class pull, IoU: 0.000 
+class listen, IoU: 0.461 
+class wear, IoU: 0.367 
+class press, IoU: 0.359 
+class cut, IoU: 0.477 
+class stab, IoU: 0.346 
+class none, IoU: 0.551 
+
+Epoch(31) begin training........
+Train(31), loss: 0.779044, time: 108 s
+Epoch(31) begin validating......
+eval point avg class IoU: 0.372676
+eval point accuracy: 0.677766
+eval point avg class acc: 0.660269
+------- IoU --------
+class grasp, IoU: 0.435 
+class contain, IoU: 0.415 
+class lift, IoU: 0.060 
+class openable, IoU: 0.248 
+class layable, IoU: 0.263 
+class sittable, IoU: 0.581 
+class support, IoU: 0.529 
+class wrap_grasp, IoU: 0.447 
+class pourable, IoU: 0.421 
+class move, IoU: 0.426 
+class displaY, IoU: 0.509 
+class pushable, IoU: 0.278 
+class pull, IoU: 0.000 
+class listen, IoU: 0.438 
+class wear, IoU: 0.363 
+class press, IoU: 0.311 
+class cut, IoU: 0.488 
+class stab, IoU: 0.280 
+class none, IoU: 0.588 
+
+Epoch(32) begin training........
+Train(32), loss: 0.783836, time: 108 s
+Epoch(32) begin validating......
+eval point avg class IoU: 0.391226
+eval point accuracy: 0.684389
+eval point avg class acc: 0.643656
+------- IoU --------
+class grasp, IoU: 0.402 
+class contain, IoU: 0.425 
+class lift, IoU: 0.092 
+class openable, IoU: 0.256 
+class layable, IoU: 0.420 
+class sittable, IoU: 0.589 
+class support, IoU: 0.516 
+class wrap_grasp, IoU: 0.386 
+class pourable, IoU: 0.427 
+class move, IoU: 0.480 
+class displaY, IoU: 0.530 
+class pushable, IoU: 0.265 
+class pull, IoU: 0.000 
+class listen, IoU: 0.462 
+class wear, IoU: 0.332 
+class press, IoU: 0.373 
+class cut, IoU: 0.523 
+class stab, IoU: 0.366 
+class none, IoU: 0.590 
+
+Epoch(33) begin training........
+Train(33), loss: 0.778638, time: 108 s
+Epoch(33) begin validating......
+eval point avg class IoU: 0.382615
+eval point accuracy: 0.684453
+eval point avg class acc: 0.645137
+------- IoU --------
+class grasp, IoU: 0.429 
+class contain, IoU: 0.415 
+class lift, IoU: 0.141 
+class openable, IoU: 0.198 
+class layable, IoU: 0.368 
+class sittable, IoU: 0.597 
+class support, IoU: 0.517 
+class wrap_grasp, IoU: 0.410 
+class pourable, IoU: 0.424 
+class move, IoU: 0.486 
+class displaY, IoU: 0.510 
+class pushable, IoU: 0.192 
+class pull, IoU: 0.000 
+class listen, IoU: 0.347 
+class wear, IoU: 0.350 
+class press, IoU: 0.417 
+class cut, IoU: 0.531 
+class stab, IoU: 0.350 
+class none, IoU: 0.587 
+
+Epoch(34) begin training........
+Train(34), loss: 0.777555, time: 108 s
+Epoch(34) begin validating......
+eval point avg class IoU: 0.378424
+eval point accuracy: 0.668527
+eval point avg class acc: 0.675182
+------- IoU --------
+class grasp, IoU: 0.409 
+class contain, IoU: 0.428 
+class lift, IoU: 0.103 
+class openable, IoU: 0.251 
+class layable, IoU: 0.306 
+class sittable, IoU: 0.581 
+class support, IoU: 0.524 
+class wrap_grasp, IoU: 0.421 
+class pourable, IoU: 0.409 
+class move, IoU: 0.467 
+class displaY, IoU: 0.486 
+class pushable, IoU: 0.227 
+class pull, IoU: 0.000 
+class listen, IoU: 0.415 
+class wear, IoU: 0.357 
+class press, IoU: 0.396 
+class cut, IoU: 0.516 
+class stab, IoU: 0.338 
+class none, IoU: 0.555 
+
+Epoch(35) begin training........
+Train(35), loss: 0.776030, time: 109 s
+Epoch(35) begin validating......
+eval point avg class IoU: 0.386648
+eval point accuracy: 0.688163
+eval point avg class acc: 0.640944
+------- IoU --------
+class grasp, IoU: 0.433 
+class contain, IoU: 0.422 
+class lift, IoU: 0.053 
+class openable, IoU: 0.165 
+class layable, IoU: 0.288 
+class sittable, IoU: 0.588 
+class support, IoU: 0.523 
+class wrap_grasp, IoU: 0.423 
+class pourable, IoU: 0.394 
+class move, IoU: 0.467 
+class displaY, IoU: 0.526 
+class pushable, IoU: 0.279 
+class pull, IoU: 0.039 
+class listen, IoU: 0.481 
+class wear, IoU: 0.362 
+class press, IoU: 0.420 
+class cut, IoU: 0.507 
+class stab, IoU: 0.376 
+class none, IoU: 0.601 
+
+Epoch(36) begin training........
+Train(36), loss: 0.769717, time: 108 s
+Epoch(36) begin validating......
+eval point avg class IoU: 0.388702
+eval point accuracy: 0.674839
+eval point avg class acc: 0.658489
+------- IoU --------
+class grasp, IoU: 0.428 
+class contain, IoU: 0.425 
+class lift, IoU: 0.108 
+class openable, IoU: 0.245 
+class layable, IoU: 0.223 
+class sittable, IoU: 0.574 
+class support, IoU: 0.526 
+class wrap_grasp, IoU: 0.418 
+class pourable, IoU: 0.412 
+class move, IoU: 0.457 
+class displaY, IoU: 0.537 
+class pushable, IoU: 0.304 
+class pull, IoU: 0.000 
+class listen, IoU: 0.486 
+class wear, IoU: 0.394 
+class press, IoU: 0.408 
+class cut, IoU: 0.511 
+class stab, IoU: 0.356 
+class none, IoU: 0.572 
+
+Epoch(37) begin training........
+Train(37), loss: 0.773962, time: 108 s
+Epoch(37) begin validating......
+eval point avg class IoU: 0.387989
+eval point accuracy: 0.682393
+eval point avg class acc: 0.666740
+------- IoU --------
+class grasp, IoU: 0.420 
+class contain, IoU: 0.429 
+class lift, IoU: 0.086 
+class openable, IoU: 0.258 
+class layable, IoU: 0.304 
+class sittable, IoU: 0.586 
+class support, IoU: 0.527 
+class wrap_grasp, IoU: 0.429 
+class pourable, IoU: 0.408 
+class move, IoU: 0.472 
+class displaY, IoU: 0.523 
+class pushable, IoU: 0.267 
+class pull, IoU: 0.037 
+class listen, IoU: 0.451 
+class wear, IoU: 0.389 
+class press, IoU: 0.361 
+class cut, IoU: 0.526 
+class stab, IoU: 0.317 
+class none, IoU: 0.584 
+
+Epoch(38) begin training........
+Train(38), loss: 0.773390, time: 108 s
+Epoch(38) begin validating......
+eval point avg class IoU: 0.374107
+eval point accuracy: 0.672107
+eval point avg class acc: 0.636606
+------- IoU --------
+class grasp, IoU: 0.435 
+class contain, IoU: 0.419 
+class lift, IoU: 0.070 
+class openable, IoU: 0.246 
+class layable, IoU: 0.357 
+class sittable, IoU: 0.595 
+class support, IoU: 0.516 
+class wrap_grasp, IoU: 0.443 
+class pourable, IoU: 0.393 
+class move, IoU: 0.367 
+class displaY, IoU: 0.523 
+class pushable, IoU: 0.297 
+class pull, IoU: 0.020 
+class listen, IoU: 0.448 
+class wear, IoU: 0.382 
+class press, IoU: 0.337 
+class cut, IoU: 0.546 
+class stab, IoU: 0.115 
+class none, IoU: 0.596 
+
+Epoch(39) begin training........
+Train(39), loss: 0.773420, time: 108 s
+Epoch(39) begin validating......
+eval point avg class IoU: 0.376017
+eval point accuracy: 0.678745
+eval point avg class acc: 0.667250
+------- IoU --------
+class grasp, IoU: 0.397 
+class contain, IoU: 0.370 
+class lift, IoU: 0.100 
+class openable, IoU: 0.196 
+class layable, IoU: 0.294 
+class sittable, IoU: 0.591 
+class support, IoU: 0.521 
+class wrap_grasp, IoU: 0.444 
+class pourable, IoU: 0.386 
+class move, IoU: 0.437 
+class displaY, IoU: 0.509 
+class pushable, IoU: 0.240 
+class pull, IoU: 0.043 
+class listen, IoU: 0.443 
+class wear, IoU: 0.372 
+class press, IoU: 0.376 
+class cut, IoU: 0.470 
+class stab, IoU: 0.360 
+class none, IoU: 0.594 
+
+Epoch(40) begin training........
+Train(40), loss: 0.744123, time: 109 s
+Epoch(40) begin validating......
+eval point avg class IoU: 0.395396
+eval point accuracy: 0.687252
+eval point avg class acc: 0.677793
+------- IoU --------
+class grasp, IoU: 0.421 
+class contain, IoU: 0.427 
+class lift, IoU: 0.159 
+class openable, IoU: 0.264 
+class layable, IoU: 0.352 
+class sittable, IoU: 0.595 
+class support, IoU: 0.529 
+class wrap_grasp, IoU: 0.441 
+class pourable, IoU: 0.414 
+class move, IoU: 0.468 
+class displaY, IoU: 0.533 
+class pushable, IoU: 0.248 
+class pull, IoU: 0.031 
+class listen, IoU: 0.488 
+class wear, IoU: 0.357 
+class press, IoU: 0.352 
+class cut, IoU: 0.503 
+class stab, IoU: 0.337 
+class none, IoU: 0.594 
+
+Saving model......
+Best mIoU: 0.395396
+Epoch(41) begin training........
+Train(41), loss: 0.739150, time: 108 s
+Epoch(41) begin validating......
+eval point avg class IoU: 0.386927
+eval point accuracy: 0.679798
+eval point avg class acc: 0.667933
+------- IoU --------
+class grasp, IoU: 0.430 
+class contain, IoU: 0.432 
+class lift, IoU: 0.177 
+class openable, IoU: 0.254 
+class layable, IoU: 0.275 
+class sittable, IoU: 0.591 
+class support, IoU: 0.530 
+class wrap_grasp, IoU: 0.438 
+class pourable, IoU: 0.420 
+class move, IoU: 0.453 
+class displaY, IoU: 0.481 
+class pushable, IoU: 0.266 
+class pull, IoU: 0.004 
+class listen, IoU: 0.497 
+class wear, IoU: 0.365 
+class press, IoU: 0.331 
+class cut, IoU: 0.490 
+class stab, IoU: 0.336 
+class none, IoU: 0.583 
+
+Epoch(42) begin training........
+Train(42), loss: 0.736211, time: 108 s
+Epoch(42) begin validating......
+eval point avg class IoU: 0.402621
+eval point accuracy: 0.689420
+eval point avg class acc: 0.660760
+------- IoU --------
+class grasp, IoU: 0.438 
+class contain, IoU: 0.416 
+class lift, IoU: 0.166 
+class openable, IoU: 0.244 
+class layable, IoU: 0.333 
+class sittable, IoU: 0.590 
+class support, IoU: 0.516 
+class wrap_grasp, IoU: 0.441 
+class pourable, IoU: 0.416 
+class move, IoU: 0.478 
+class displaY, IoU: 0.532 
+class pushable, IoU: 0.286 
+class pull, IoU: 0.054 
+class listen, IoU: 0.511 
+class wear, IoU: 0.369 
+class press, IoU: 0.371 
+class cut, IoU: 0.527 
+class stab, IoU: 0.365 
+class none, IoU: 0.596 
+
+Saving model......
+Best mIoU: 0.402621
+Epoch(43) begin training........
+Train(43), loss: 0.733994, time: 108 s
+Epoch(43) begin validating......
+eval point avg class IoU: 0.395659
+eval point accuracy: 0.681318
+eval point avg class acc: 0.676712
+------- IoU --------
+class grasp, IoU: 0.433 
+class contain, IoU: 0.422 
+class lift, IoU: 0.108 
+class openable, IoU: 0.263 
+class layable, IoU: 0.341 
+class sittable, IoU: 0.588 
+class support, IoU: 0.534 
+class wrap_grasp, IoU: 0.443 
+class pourable, IoU: 0.415 
+class move, IoU: 0.454 
+class displaY, IoU: 0.537 
+class pushable, IoU: 0.275 
+class pull, IoU: 0.000 
+class listen, IoU: 0.512 
+class wear, IoU: 0.385 
+class press, IoU: 0.398 
+class cut, IoU: 0.478 
+class stab, IoU: 0.348 
+class none, IoU: 0.584 
+
+Epoch(44) begin training........
+Train(44), loss: 0.731674, time: 108 s
+Epoch(44) begin validating......
+eval point avg class IoU: 0.393832
+eval point accuracy: 0.685471
+eval point avg class acc: 0.663845
+------- IoU --------
+class grasp, IoU: 0.449 
+class contain, IoU: 0.432 
+class lift, IoU: 0.101 
+class openable, IoU: 0.265 
+class layable, IoU: 0.291 
+class sittable, IoU: 0.588 
+class support, IoU: 0.530 
+class wrap_grasp, IoU: 0.420 
+class pourable, IoU: 0.410 
+class move, IoU: 0.468 
+class displaY, IoU: 0.518 
+class pushable, IoU: 0.251 
+class pull, IoU: 0.045 
+class listen, IoU: 0.518 
+class wear, IoU: 0.359 
+class press, IoU: 0.414 
+class cut, IoU: 0.524 
+class stab, IoU: 0.311 
+class none, IoU: 0.589 
+
+Epoch(45) begin training........
+Train(45), loss: 0.734079, time: 108 s
+Epoch(45) begin validating......
+eval point avg class IoU: 0.396057
+eval point accuracy: 0.684429
+eval point avg class acc: 0.675921
+------- IoU --------
+class grasp, IoU: 0.433 
+class contain, IoU: 0.406 
+class lift, IoU: 0.097 
+class openable, IoU: 0.219 
+class layable, IoU: 0.390 
+class sittable, IoU: 0.593 
+class support, IoU: 0.533 
+class wrap_grasp, IoU: 0.456 
+class pourable, IoU: 0.423 
+class move, IoU: 0.463 
+class displaY, IoU: 0.546 
+class pushable, IoU: 0.250 
+class pull, IoU: 0.033 
+class listen, IoU: 0.495 
+class wear, IoU: 0.378 
+class press, IoU: 0.318 
+class cut, IoU: 0.550 
+class stab, IoU: 0.356 
+class none, IoU: 0.585 
+
+Epoch(46) begin training........
+Train(46), loss: 0.729125, time: 109 s
+Epoch(46) begin validating......
+eval point avg class IoU: 0.394873
+eval point accuracy: 0.675940
+eval point avg class acc: 0.683624
+------- IoU --------
+class grasp, IoU: 0.431 
+class contain, IoU: 0.435 
+class lift, IoU: 0.134 
+class openable, IoU: 0.261 
+class layable, IoU: 0.298 
+class sittable, IoU: 0.586 
+class support, IoU: 0.523 
+class wrap_grasp, IoU: 0.447 
+class pourable, IoU: 0.426 
+class move, IoU: 0.465 
+class displaY, IoU: 0.546 
+class pushable, IoU: 0.277 
+class pull, IoU: 0.000 
+class listen, IoU: 0.491 
+class wear, IoU: 0.389 
+class press, IoU: 0.413 
+class cut, IoU: 0.510 
+class stab, IoU: 0.304 
+class none, IoU: 0.568 
+
+Epoch(47) begin training........
+Train(47), loss: 0.726359, time: 108 s
+Epoch(47) begin validating......
+eval point avg class IoU: 0.399339
+eval point accuracy: 0.685397
+eval point avg class acc: 0.679204
+------- IoU --------
+class grasp, IoU: 0.436 
+class contain, IoU: 0.441 
+class lift, IoU: 0.074 
+class openable, IoU: 0.268 
+class layable, IoU: 0.361 
+class sittable, IoU: 0.592 
+class support, IoU: 0.532 
+class wrap_grasp, IoU: 0.450 
+class pourable, IoU: 0.428 
+class move, IoU: 0.472 
+class displaY, IoU: 0.545 
+class pushable, IoU: 0.238 
+class pull, IoU: 0.029 
+class listen, IoU: 0.496 
+class wear, IoU: 0.398 
+class press, IoU: 0.358 
+class cut, IoU: 0.510 
+class stab, IoU: 0.377 
+class none, IoU: 0.584 
+
+Epoch(48) begin training........
+Train(48), loss: 0.726623, time: 109 s
+Epoch(48) begin validating......
+eval point avg class IoU: 0.404051
+eval point accuracy: 0.682563
+eval point avg class acc: 0.657222
+------- IoU --------
+class grasp, IoU: 0.450 
+class contain, IoU: 0.439 
+class lift, IoU: 0.167 
+class openable, IoU: 0.273 
+class layable, IoU: 0.376 
+class sittable, IoU: 0.594 
+class support, IoU: 0.536 
+class wrap_grasp, IoU: 0.435 
+class pourable, IoU: 0.382 
+class move, IoU: 0.465 
+class displaY, IoU: 0.516 
+class pushable, IoU: 0.247 
+class pull, IoU: 0.000 
+class listen, IoU: 0.501 
+class wear, IoU: 0.405 
+class press, IoU: 0.400 
+class cut, IoU: 0.531 
+class stab, IoU: 0.381 
+class none, IoU: 0.579 
+
+Saving model......
+Best mIoU: 0.404051
+Epoch(49) begin training........
+Train(49), loss: 0.724827, time: 108 s
+Epoch(49) begin validating......
+eval point avg class IoU: 0.408428
+eval point accuracy: 0.689340
+eval point avg class acc: 0.666800
+------- IoU --------
+class grasp, IoU: 0.442 
+class contain, IoU: 0.441 
+class lift, IoU: 0.132 
+class openable, IoU: 0.272 
+class layable, IoU: 0.427 
+class sittable, IoU: 0.597 
+class support, IoU: 0.528 
+class wrap_grasp, IoU: 0.439 
+class pourable, IoU: 0.409 
+class move, IoU: 0.468 
+class displaY, IoU: 0.537 
+class pushable, IoU: 0.273 
+class pull, IoU: 0.015 
+class listen, IoU: 0.498 
+class wear, IoU: 0.400 
+class press, IoU: 0.391 
+class cut, IoU: 0.545 
+class stab, IoU: 0.351 
+class none, IoU: 0.595 
+
+Saving model......
+Best mIoU: 0.408428
+Epoch(50) begin training........
+Train(50), loss: 0.725353, time: 108 s
+Epoch(50) begin validating......
+eval point avg class IoU: 0.400167
+eval point accuracy: 0.680628
+eval point avg class acc: 0.674911
+------- IoU --------
+class grasp, IoU: 0.430 
+class contain, IoU: 0.443 
+class lift, IoU: 0.159 
+class openable, IoU: 0.273 
+class layable, IoU: 0.252 
+class sittable, IoU: 0.579 
+class support, IoU: 0.527 
+class wrap_grasp, IoU: 0.454 
+class pourable, IoU: 0.431 
+class move, IoU: 0.460 
+class displaY, IoU: 0.536 
+class pushable, IoU: 0.264 
+class pull, IoU: 0.057 
+class listen, IoU: 0.483 
+class wear, IoU: 0.398 
+class press, IoU: 0.378 
+class cut, IoU: 0.550 
+class stab, IoU: 0.350 
+class none, IoU: 0.579 
+
+Epoch(51) begin training........
+Train(51), loss: 0.722409, time: 108 s
+Epoch(51) begin validating......
+eval point avg class IoU: 0.394036
+eval point accuracy: 0.679088
+eval point avg class acc: 0.680247
+------- IoU --------
+class grasp, IoU: 0.438 
+class contain, IoU: 0.436 
+class lift, IoU: 0.137 
+class openable, IoU: 0.265 
+class layable, IoU: 0.326 
+class sittable, IoU: 0.595 
+class support, IoU: 0.530 
+class wrap_grasp, IoU: 0.453 
+class pourable, IoU: 0.427 
+class move, IoU: 0.467 
+class displaY, IoU: 0.536 
+class pushable, IoU: 0.237 
+class pull, IoU: 0.015 
+class listen, IoU: 0.464 
+class wear, IoU: 0.368 
+class press, IoU: 0.361 
+class cut, IoU: 0.489 
+class stab, IoU: 0.374 
+class none, IoU: 0.569 
+
+Epoch(52) begin training........
+Train(52), loss: 0.723614, time: 108 s
+Epoch(52) begin validating......
+eval point avg class IoU: 0.396564
+eval point accuracy: 0.675893
+eval point avg class acc: 0.679268
+------- IoU --------
+class grasp, IoU: 0.428 
+class contain, IoU: 0.428 
+class lift, IoU: 0.085 
+class openable, IoU: 0.265 
+class layable, IoU: 0.307 
+class sittable, IoU: 0.586 
+class support, IoU: 0.531 
+class wrap_grasp, IoU: 0.436 
+class pourable, IoU: 0.418 
+class move, IoU: 0.454 
+class displaY, IoU: 0.515 
+class pushable, IoU: 0.267 
+class pull, IoU: 0.060 
+class listen, IoU: 0.484 
+class wear, IoU: 0.381 
+class press, IoU: 0.391 
+class cut, IoU: 0.540 
+class stab, IoU: 0.385 
+class none, IoU: 0.572 
+
+Epoch(53) begin training........
+Train(53), loss: 0.721767, time: 109 s
+Epoch(53) begin validating......
+eval point avg class IoU: 0.402936
+eval point accuracy: 0.689246
+eval point avg class acc: 0.668089
+------- IoU --------
+class grasp, IoU: 0.454 
+class contain, IoU: 0.429 
+class lift, IoU: 0.115 
+class openable, IoU: 0.247 
+class layable, IoU: 0.360 
+class sittable, IoU: 0.596 
+class support, IoU: 0.530 
+class wrap_grasp, IoU: 0.450 
+class pourable, IoU: 0.416 
+class move, IoU: 0.462 
+class displaY, IoU: 0.532 
+class pushable, IoU: 0.275 
+class pull, IoU: 0.063 
+class listen, IoU: 0.505 
+class wear, IoU: 0.397 
+class press, IoU: 0.348 
+class cut, IoU: 0.563 
+class stab, IoU: 0.319 
+class none, IoU: 0.595 
+
+Epoch(54) begin training........
+Train(54), loss: 0.719888, time: 109 s
+Epoch(54) begin validating......
+eval point avg class IoU: 0.387746
+eval point accuracy: 0.662399
+eval point avg class acc: 0.696078
+------- IoU --------
+class grasp, IoU: 0.418 
+class contain, IoU: 0.422 
+class lift, IoU: 0.129 
+class openable, IoU: 0.273 
+class layable, IoU: 0.248 
+class sittable, IoU: 0.591 
+class support, IoU: 0.514 
+class wrap_grasp, IoU: 0.441 
+class pourable, IoU: 0.426 
+class move, IoU: 0.489 
+class displaY, IoU: 0.434 
+class pushable, IoU: 0.278 
+class pull, IoU: 0.062 
+class listen, IoU: 0.484 
+class wear, IoU: 0.399 
+class press, IoU: 0.348 
+class cut, IoU: 0.533 
+class stab, IoU: 0.349 
+class none, IoU: 0.529 
+
+Epoch(55) begin training........
+Train(55), loss: 0.721126, time: 109 s
+Epoch(55) begin validating......
+eval point avg class IoU: 0.401892
+eval point accuracy: 0.677732
+eval point avg class acc: 0.694667
+------- IoU --------
+class grasp, IoU: 0.447 
+class contain, IoU: 0.438 
+class lift, IoU: 0.147 
+class openable, IoU: 0.278 
+class layable, IoU: 0.302 
+class sittable, IoU: 0.567 
+class support, IoU: 0.535 
+class wrap_grasp, IoU: 0.452 
+class pourable, IoU: 0.433 
+class move, IoU: 0.470 
+class displaY, IoU: 0.539 
+class pushable, IoU: 0.254 
+class pull, IoU: 0.061 
+class listen, IoU: 0.492 
+class wear, IoU: 0.399 
+class press, IoU: 0.375 
+class cut, IoU: 0.536 
+class stab, IoU: 0.349 
+class none, IoU: 0.565 
+
+Epoch(56) begin training........
+Train(56), loss: 0.718757, time: 109 s
+Epoch(56) begin validating......
+eval point avg class IoU: 0.399447
+eval point accuracy: 0.674364
+eval point avg class acc: 0.700175
+------- IoU --------
+class grasp, IoU: 0.424 
+class contain, IoU: 0.436 
+class lift, IoU: 0.181 
+class openable, IoU: 0.266 
+class layable, IoU: 0.304 
+class sittable, IoU: 0.588 
+class support, IoU: 0.530 
+class wrap_grasp, IoU: 0.446 
+class pourable, IoU: 0.413 
+class move, IoU: 0.472 
+class displaY, IoU: 0.539 
+class pushable, IoU: 0.290 
+class pull, IoU: 0.061 
+class listen, IoU: 0.463 
+class wear, IoU: 0.379 
+class press, IoU: 0.332 
+class cut, IoU: 0.547 
+class stab, IoU: 0.360 
+class none, IoU: 0.559 
+
+Epoch(57) begin training........
+Train(57), loss: 0.717324, time: 108 s
+Epoch(57) begin validating......
+eval point avg class IoU: 0.400447
+eval point accuracy: 0.667458
+eval point avg class acc: 0.695189
+------- IoU --------
+class grasp, IoU: 0.443 
+class contain, IoU: 0.444 
+class lift, IoU: 0.168 
+class openable, IoU: 0.265 
+class layable, IoU: 0.355 
+class sittable, IoU: 0.576 
+class support, IoU: 0.530 
+class wrap_grasp, IoU: 0.438 
+class pourable, IoU: 0.428 
+class move, IoU: 0.465 
+class displaY, IoU: 0.520 
+class pushable, IoU: 0.268 
+class pull, IoU: 0.050 
+class listen, IoU: 0.466 
+class wear, IoU: 0.437 
+class press, IoU: 0.322 
+class cut, IoU: 0.560 
+class stab, IoU: 0.333 
+class none, IoU: 0.540 
+
+Epoch(58) begin training........
+Train(58), loss: 0.720327, time: 108 s
+Epoch(58) begin validating......
+eval point avg class IoU: 0.378579
+eval point accuracy: 0.667766
+eval point avg class acc: 0.679515
+------- IoU --------
+class grasp, IoU: 0.429 
+class contain, IoU: 0.427 
+class lift, IoU: 0.142 
+class openable, IoU: 0.248 
+class layable, IoU: 0.304 
+class sittable, IoU: 0.579 
+class support, IoU: 0.524 
+class wrap_grasp, IoU: 0.457 
+class pourable, IoU: 0.431 
+class move, IoU: 0.469 
+class displaY, IoU: 0.442 
+class pushable, IoU: 0.222 
+class pull, IoU: 0.034 
+class listen, IoU: 0.484 
+class wear, IoU: 0.369 
+class press, IoU: 0.309 
+class cut, IoU: 0.457 
+class stab, IoU: 0.317 
+class none, IoU: 0.548 
+
+Epoch(59) begin training........
+Train(59), loss: 0.714873, time: 109 s
+Epoch(59) begin validating......
+eval point avg class IoU: 0.397677
+eval point accuracy: 0.677849
+eval point avg class acc: 0.684410
+------- IoU --------
+class grasp, IoU: 0.428 
+class contain, IoU: 0.429 
+class lift, IoU: 0.168 
+class openable, IoU: 0.269 
+class layable, IoU: 0.329 
+class sittable, IoU: 0.578 
+class support, IoU: 0.537 
+class wrap_grasp, IoU: 0.454 
+class pourable, IoU: 0.410 
+class move, IoU: 0.467 
+class displaY, IoU: 0.534 
+class pushable, IoU: 0.272 
+class pull, IoU: 0.019 
+class listen, IoU: 0.453 
+class wear, IoU: 0.373 
+class press, IoU: 0.357 
+class cut, IoU: 0.520 
+class stab, IoU: 0.392 
+class none, IoU: 0.568 
+

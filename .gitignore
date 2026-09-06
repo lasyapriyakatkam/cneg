@@ -1,0 +1,22 @@
+# Regenerable in minutes from src/ -- see README
+heatmaps/
+grasps/
+grasps_*/
+
+# Over GitHub's 100 MB file limit; published via Releases
+*.pt
+*.t7
+*.pth
+*.bin
+*.safetensors
+
+# Third-party data, not ours to redistribute
+data/LASO_dataset/
+data/instructpart/
+data/ragnet/
+grounders/
+
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/

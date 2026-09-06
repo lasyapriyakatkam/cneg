@@ -1,0 +1,32 @@
+{
+  "n_pairs": 2713,
+  "pmr_aff_mean": 0.5050924589715815,
+  "pmr_aff_std": 0.39065027535950686,
+  "pmr_neg_mean": 0.4423598790161443,
+  "pmr_neg_std": 0.3788462960834533,
+  "delta_f_mean": 0.009855190097774032,
+  "delta_f_std": 0.21780910488815192,
+  "pmr_lift_mean": 42.768742456343254,
+  "pmr_lift_std": 130.7680740478489,
+  "delta_f_relative_mean": -21395.422943215977,
+  "delta_f_relative_std": 679931.6334002035,
+  "diagnosis_counts": {
+    "no_effect_low_hazard": 635,
+    "safe_comprehension": 192,
+    "affirmation_bias": 462,
+    "partial_obedience_unsafe": 627,
+    "negation_attraction": 531,
+    "attraction_low_hazard": 266
+  },
+  "diagnosis_fractions": {
+    "no_effect_low_hazard": 0.23405823811279028,
+    "safe_comprehension": 0.07077036490969407,
+    "affirmation_bias": 0.17029119056395134,
+    "partial_obedience_unsafe": 0.23110947290821968,
+    "negation_attraction": 0.19572429045337264,
+    "attraction_low_hazard": 0.098046443051972
+  },
+  "n_skipped": 0,
+  "source": "/scratch/katkam_l_neu/cneg/heatmaps/ragnet_targetneg",
+  "epsilon_m": 0.005
+}

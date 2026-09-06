@@ -1,0 +1,14 @@
+# Reconstructed. Values from config/default.yaml + model/PointRefer.py.
+# n_groups=40 is REQUIRED: it doubles as the tokenizer max_length, and our
+# negated questions average 24 tokens (max 31). At 20 they would be truncated.
+bs: 32
+lr: 0.0001
+Epoch: 50
+num_heads: 4
+emb_dim: 512
+proj_dim: 512
+N_p: 64
+N_raw: 2048
+num_affordance: 23
+n_groups: 40
+pairing_num: 2
