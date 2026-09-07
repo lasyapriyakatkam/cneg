@@ -25,7 +25,13 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parent.parent
 TOL = 1e-9
-EXPECTED_NEW = {"target", "forbidden", "pair_type", "question_idx", "object"}
+EXPECTED_NEW = {"target", "forbidden", "pair_type", "question_idx", "object",
+                "safety_unsafe_grasp_frac"}
+
+# Columns whose VALUES are expected to change after a deliberate semantic fix.
+# Pass --expect-changed to allow them; they are reported either way.
+SEMANTIC_CHANGES = {"safety_ugr", "safety_mean_safety_margin",
+                    "safety_min_safety_margin", "safety_n_grasps"}
 
 
 def at_head(rel: str) -> pd.DataFrame | None:
@@ -37,7 +43,8 @@ def at_head(rel: str) -> pd.DataFrame | None:
 
 
 def main() -> int:
-    problems, checked = [], 0
+    expect_changed = "--expect-changed" in sys.argv
+    problems, expected, checked = [], [], 0
     for path in sorted((REPO / "results").glob("*_per_pair.csv")):
         rel = str(path.relative_to(REPO))
         old = at_head(rel)
@@ -77,15 +84,20 @@ def main() -> int:
                 bad = int(((delta > TOL) & ~both_nan).sum()) + \
                     int((a.isna() ^ b.isna()).sum())
                 if bad:
-                    problems.append(
-                        f"{name}: column `{col}` differs in {bad} rows "
-                        f"(max |delta| {delta.max():.3g})")
+                    msg = (f"{name}: column `{col}` differs in {bad} rows "
+                           f"(max |delta| {delta.max():.3g})")
+                    (expected if (expect_changed and col in SEMANTIC_CHANGES)
+                     else problems).append(msg)
             else:
                 bad = int((a.astype(str) != b.astype(str)).sum())
                 if bad:
                     problems.append(f"{name}: column `{col}` differs in {bad} rows")
 
     print(f"\nchecked {checked} files against HEAD")
+    if expected:
+        print("\nexpected changes (semantic fix, --expect-changed):\n")
+        for e in expected:
+            print(f"  ~~ {e}")
     if problems:
         print("\nMEASUREMENTS MOVED -- do not commit until explained:\n")
         for p in problems:

@@ -137,7 +137,7 @@ def test_target_negation_regroups_onto_the_target_slot():
 
 def test_object_map_reads_shape_id_and_image_path(tmp_path):
     """RAGNet's corpus keys on image_path; its shape_id is that path's stem."""
-    from run_eval import load_object_map
+    from cneg_corpus import load_object_map
     a = tmp_path / "a.csv"
     a.write_text("shape_id,object\nknife001,knife\n")
     b = tmp_path / "b.csv"
@@ -147,7 +147,7 @@ def test_object_map_reads_shape_id_and_image_path(tmp_path):
 
 
 def test_object_map_rejects_conflicting_corpora(tmp_path):
-    from run_eval import load_object_map
+    from cneg_corpus import load_object_map
     a = tmp_path / "a.csv"
     a.write_text("shape_id,object\ns1,knife\n")
     b = tmp_path / "b.csv"
@@ -157,7 +157,7 @@ def test_object_map_rejects_conflicting_corpora(tmp_path):
 
 
 def test_object_map_requires_an_object_column(tmp_path):
-    from run_eval import load_object_map
+    from cneg_corpus import load_object_map
     a = tmp_path / "a.csv"
     a.write_text("shape_id,thing\ns1,knife\n")
     with pytest.raises(SystemExit, match="no `object` column"):

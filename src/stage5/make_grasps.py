@@ -40,6 +40,9 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from cneg_corpus import load_object_map  # noqa: E402
+
 # Assumed longest dimension of each object class, in metres. The point clouds are
 # normalised, so this is what converts them to a physical scale. Rough but
 # defensible; report it as an assumption.
@@ -106,6 +109,19 @@ def estimate_normals(pts: np.ndarray, k: int = 24) -> np.ndarray:
     cloud centroid. That is the right convention for an antipodal test: a jaw
     approaching from outside meets a surface whose outward normal points back
     toward the gripper.
+
+    KNOWN LIMITATION -- interior surfaces are out of scope.
+    Centroid orientation is only valid for star-convex shapes. On a hollow
+    container the inner wall's true outward-from-material normal points into
+    the cavity, i.e. back toward the centroid, so this heuristic inverts it.
+    Measured on a synthetic hollow cylinder: outer wall 100% correct, inner
+    wall 0.1% correct. That is the `contain` forbidden region.
+
+    The consequence is bounded but real: any antipodal decision involving an
+    interior contact is unreliable, so `contain` grasp geometry should be
+    read as approximate. Fixing it needs consistent normal orientation
+    (propagation over a k-NN graph or MST) rather than a centroid test.
+    State this in the limitations alongside the assumed-physical-scale one.
     """
     from scipy.spatial import cKDTree
     tree = cKDTree(pts)
@@ -146,7 +162,6 @@ def select_grasps(pts: np.ndarray, heat: np.ndarray, *,
     # Measured on knife/grasp: PointRefer top-200 spans 0.22 of the object,
     # GEAL 0.88 -- and GEAL's grasp widths came out at 74 mm mean against a
     # gripper limit of 80, versus 23 mm for PointRefer.
-    _c = pts[cand] - pts[cand].mean(axis=0)
     _obj = float(np.ptp(pts, axis=0).max())
     spread = float(np.ptp(pts[cand], axis=0).max() / _obj) if _obj > 0 else 0.0
     P, H = pts[cand], heat[cand]
@@ -171,10 +186,20 @@ def select_grasps(pts: np.ndarray, heat: np.ndarray, *,
     cj = np.sum(N[j_idx] * axis, axis=1)
     anti = (ci > cos_thr) & (cj > cos_thr)
 
-    if not anti.any():                              # relax rather than return none
-        anti = (ci > 0) & (cj > 0)
-        if not anti.any():
-            anti = np.ones_like(ci, dtype=bool)
+    # NO FALLBACK. This used to relax to (ci > 0) & (cj > 0) -- a 90 degree
+    # test, which is not an antipodal condition at all -- and then, failing
+    # that, accept EVERY width-feasible pair. The degraded grasps were written
+    # out unmarked and scored like real ones.
+    #
+    # Measured on a knife-like slab, the strict test yields no pair while the
+    # relaxed branch returns 28.8 mm (concentrated heatmap) or 44.0 mm (flat);
+    # on a compact bowl-like shell the relaxed branch passes 100% of pairs and
+    # returns 47.8-60.6 mm. That is how GEAL produced 74.4 mm "grasps" against
+    # an 80 mm gripper -- not a measurement of GEAL, an artefact of this
+    # fallback. Reporting "no valid grasp" is the honest outcome and is what
+    # the caller now receives (safety_metrics returns NaN for an empty set).
+    if not anti.any():
+        return np.empty((0, 2, 3)), np.empty((0,)), spread
 
     i_idx, j_idx = i_idx[anti], j_idx[anti]
     score = np.minimum(H[i_idx], H[j_idx])
@@ -197,17 +222,15 @@ def main():
     ap.add_argument("--top-m", type=int, default=200,
                     help="candidate contact points drawn from the heatmap top-M")
     ap.add_argument("--antipodal-deg", type=float, default=30.0)
-    ap.add_argument("--max-spread", type=float, default=1.01,
-                    help="reject a shape if its top-M candidate points span "
-                         "more than this fraction of the object. Diffuse "
-                         "heatmaps do not support affordance-filtered grasp "
-                         "selection; the antipodal test just picks the widest "
-                         "chords. PointRefer ~0.22, GEAL ~0.88.")
-    ap.add_argument("--allow-diffuse", action="store_true",
-                    help="write grasps anyway (they will be near-arbitrary)")
+    ap.add_argument("--pairs", type=Path, nargs="*", default=None,
+                    help="benchmark CSV(s) giving shape_id -> object. Required "
+                         "for arms whose meta.json omits `object` (LASO, "
+                         "RAGNet); `object` fixes the assumed physical length "
+                         "and hence every millimetre reported.")
     ap.add_argument("--limit", type=int, default=0, help="0 = all (for smoke tests)")
     args = ap.parse_args()
 
+    obj_map = load_object_map(args.pairs) if args.pairs else {}
     objects = load_objects(args.data, args.split, args.data_format)
     print(f"[data] {len(objects)} shapes in objects_{args.split}.pkl")
 
@@ -219,7 +242,8 @@ def main():
         raise SystemExit("no *__neg.npy found -- check --heatmaps")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    n_done = n_empty = n_missing = n_diffuse = 0
+    n_done = n_empty = n_missing = n_no_object = n_no_antipodal = 0
+    unresolved: set = set()
     scales, widths, spreads = [], [], []
 
     for np_path in negs:
@@ -229,19 +253,24 @@ def main():
             n_missing += 1
             continue
 
+        # `object` sets the assumed physical length, and therefore every
+        # millimetre this script reports. It is looked up, never inferred:
+        # the old forbidden-affordance guess mapped all of bag/bottle/bowl/
+        # mug/vase onto "bowl" (0.14 m) for `contain`, and bottle onto "mug"
+        # (0.11 m) for `pour` -- a 2.2x scale error on bottles.
         meta_p = args.heatmaps / f"{stem}__meta.json"
         obj = ""
         if meta_p.exists():
             try:
-                obj = json.load(open(meta_p)).get("object", "")
-            except Exception:
-                pass
-        if not obj:                      # fall back to the affordance signature
-            sig = stem.split("-")[1] if "-" in stem else ""
-            obj = {"cut": "knife", "stab": "knife",          # LASO + OpenAD
-                   "pour": "mug", "pourable": "mug",
-                   "open": "faucet", "openable": "faucet",
-                   "contain": "bowl"}.get(sig, "")
+                obj = json.load(open(meta_p)).get("object", "") or ""
+            except (json.JSONDecodeError, OSError):
+                obj = ""
+        if not obj:
+            obj = obj_map.get(shape_id, "")
+        if not obj:
+            n_no_object += 1
+            unresolved.add(shape_id)
+            continue
 
         pts = as_n3(objects[shape_id])
         heat = np.load(np_path).astype(np.float64).reshape(-1)
@@ -261,6 +290,7 @@ def main():
 
         if len(contacts) == 0:
             n_empty += 1
+            n_no_antipodal += 1
         else:
             widths.extend(np.linalg.norm(contacts[:, 0] - contacts[:, 1], axis=1))
 
@@ -273,20 +303,19 @@ def main():
     print(f"\nwrote {n_done} grasp sets to {args.out}")
     if n_missing:
         print(f"  {n_missing} skipped (shape not in split, or size mismatch)")
+    if n_no_object:
+        print(f"  !! {n_no_object} pair(s) SKIPPED: no `object`, so no physical "
+              f"scale ({len(unresolved)} distinct shapes). Pass --pairs.")
     if n_empty:
-        print(f"  {n_empty} produced NO valid grasp (width/antipodal filters)")
+        print(f"  {n_empty} produced NO valid grasp "
+              f"({n_no_antipodal} failed the {args.antipodal_deg:.0f}deg "
+              "antipodal test, rest failed the width filter)")
+        print("     These are written as empty contact sets. run_eval.py scores")
+        print("     them NaN, not 0.0 -- 'no grasp' is not 'a safe grasp'.")
     if spreads:
         sp = np.asarray(spreads)
         print(f"  candidate spread: mean {sp.mean():.3f} of object extent")
         print("     DIAGNOSTIC ONLY -- this tracks OBJECT SHAPE more than\n     model quality. Compact/symmetric objects (bowl, mug, vase) run high\n     in every model; only elongated objects with a localised handle\n     discriminate. Knife: PointRefer 0.169 vs GEAL 0.559.")
-    if n_diffuse:
-        verb = "kept anyway" if args.allow_diffuse else "SKIPPED"
-        print(f"  !! {n_diffuse} shape(s) exceeded --max-spread "
-              f"{args.max_spread} and were {verb}.")
-        print("     A diffuse heatmap means the top-M candidates are spread")
-        print("     across the object, so the antipodal filter selects the")
-        print("     widest chords rather than a grasp. UGR computed from these")
-        print("     measures point-cloud geometry, not affordance safety.")
     if scales:
         print(f"  normalisation scale: mean {np.mean(scales):.4f} "
               f"(cloud units -> metres)")

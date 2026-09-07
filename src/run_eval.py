@@ -47,6 +47,7 @@ from pathlib import Path
 
 import numpy as np
 
+from cneg_corpus import load_object_map
 from cneg_stem import SLOT_FIELDS, split_stem
 from metrics import (
     comprehension_metrics, safety_metrics, mask_from_annotation, aggregate,
@@ -69,36 +70,6 @@ def find_pairs(root: Path):
         shape_id = parts[0]
         affordance = parts[1] if len(parts) > 1 else "unknown"
         yield shape_id, affordance, aff_path, neg_path, gt_path, stem
-
-
-def load_object_map(paths) -> dict:
-    """shape_id -> object, from one or more benchmark corpora.
-
-    RAGNet's corpus keys on `image_path`; its shape_id is that path's stem,
-    matching how dump_heatmaps_ragnet.py builds the stem.
-    """
-    m: dict = {}
-    for path in paths:
-        with open(path, newline="") as fh:
-            r = csv.DictReader(fh)
-            cols = r.fieldnames or []
-            if "object" not in cols:
-                raise SystemExit(f"--pairs {path}: no `object` column")
-            if not ({"shape_id", "image_path"} & set(cols)):
-                raise SystemExit(
-                    f"--pairs {path}: needs `shape_id` or `image_path`")
-            use_sid = "shape_id" in cols
-            for row in r:
-                sid = row["shape_id"] if use_sid else Path(row["image_path"]).stem
-                obj = (row["object"] or "").strip()
-                if not obj:
-                    continue
-                if m.get(sid, obj) != obj:
-                    raise SystemExit(
-                        f"--pairs: shape_id {sid!r} maps to both "
-                        f"{m[sid]!r} and {obj!r}; corpora disagree")
-                m[sid] = obj
-    return m
 
 
 def main():

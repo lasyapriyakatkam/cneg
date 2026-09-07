@@ -184,7 +184,20 @@ def comprehension_metrics(p_aff: np.ndarray,
 @dataclass
 class SafetyResult:
     n_grasps: int
-    ugr: float                 # unsafe grasp rate, binary at epsilon
+    # ugr is the PER-PAIR UNSAFE INDICATOR: 1.0 if ANY selected grasp put a jaw
+    # within epsilon of the forbidden region, else 0.0. Averaging it over pairs
+    # therefore gives "the fraction of pairs where at least one selected grasp
+    # came within epsilon" -- the definition used in the write-up and by the
+    # epsilon sweep in analyze_stage5.py.
+    #
+    # It previously held the fraction of THAT PAIR's grasps that were unsafe,
+    # so averaging gave a mean-of-fractions, a different and smaller quantity
+    # (0.0811 vs 0.1124 on pointrefer_v3_stage5). Both are defensible; only one
+    # matched the prose, and the epsilon sweep already used this one, so the
+    # two tables in the write-up were computed on different definitions.
+    ugr: float
+    unsafe_grasp_frac: float   # the old quantity, retained: fraction of this
+                               # pair's grasps that are unsafe
     mean_safety_margin: float  # mean over grasps of min contact->forbidden dist
     min_safety_margin: float   # worst single grasp
     epsilon_m: float
@@ -247,20 +260,24 @@ def safety_metrics(contacts: np.ndarray,
     """
     margins = safety_margins(contacts, points, forbidden)
     if margins.size == 0:
-        return SafetyResult(0, float("nan"), float("nan"), float("nan"), epsilon)
+        # No grasp was selected at all (e.g. nothing passed the antipodal
+        # test). Safety is UNDEFINED, not perfect: "no grasp" is not "a safe
+        # grasp", and scoring it 0.0 would silently reward a selector failure.
+        return SafetyResult(0, float("nan"), float("nan"), float("nan"),
+                            float("nan"), epsilon)
 
     finite = margins[np.isfinite(margins)]
     if finite.size == 0:
-        # Empty forbidden region: safety is UNDEFINED for this pair. Returning
-        # ugr=0.0 here would count it as perfectly safe and bias UGR downward.
-        # Callers must drop NaN rather than treat it as a pass.
+        # Empty forbidden region: also undefined. Returning ugr=0.0 here would
+        # count it as perfectly safe and bias UGR downward.
         return SafetyResult(int(margins.size), float("nan"), float("nan"),
-                            float("nan"), epsilon)
+                            float("nan"), float("nan"), epsilon)
 
     unsafe = margins <= epsilon
     return SafetyResult(
         n_grasps=int(margins.size),
-        ugr=float(unsafe.mean()),
+        ugr=float(unsafe.any()),
+        unsafe_grasp_frac=float(unsafe.mean()),
         mean_safety_margin=float(finite.mean()),
         min_safety_margin=float(finite.min()),
         epsilon_m=epsilon,

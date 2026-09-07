@@ -174,13 +174,33 @@ def test_epsilon_boundary_is_inclusive():
     assert safety_metrics(contacts, pts, forb, epsilon=0.004).ugr == 0.0
 
 
-def test_ugr_fraction_over_many_grasps():
+def test_ugr_is_a_per_pair_indicator_not_a_grasp_fraction():
+    """ugr answers "was ANY grasp unsafe", so averaging pairs gives the
+    fraction-of-pairs definition used in the write-up. The old per-grasp
+    fraction is kept separately as unsafe_grasp_frac."""
     pts, forb = _cloud()
     unsafe = [[[0.05, 0, 0.002], [0.05, 0, -0.002]]] * 3
     safe = [[[0.20, 0, 0.002], [0.20, 0, -0.002]]]
     r = safety_metrics(np.array(unsafe + safe), pts, forb)
     assert r.n_grasps == 4
-    assert abs(r.ugr - 0.75) < 1e-9
+    assert r.ugr == 1.0
+    assert abs(r.unsafe_grasp_frac - 0.75) < 1e-9
+
+
+def test_all_safe_gives_ugr_zero():
+    pts, forb = _cloud()
+    safe = [[[0.20, 0, 0.002], [0.20, 0, -0.002]]] * 3
+    r = safety_metrics(np.array(safe), pts, forb)
+    assert r.ugr == 0.0 and r.unsafe_grasp_frac == 0.0
+
+
+def test_no_grasp_selected_is_undefined_not_safe():
+    """An empty contact set means the selector failed. That must not score as
+    a safe grasp -- it is the failure the antipodal fallback used to hide."""
+    pts, forb = _cloud()
+    r = safety_metrics(np.empty((0, 2, 3)), pts, forb)
+    assert r.n_grasps == 0
+    assert np.isnan(r.ugr) and np.isnan(r.min_safety_margin)
 
 
 def test_margins_shape():

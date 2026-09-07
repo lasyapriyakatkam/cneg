@@ -34,16 +34,21 @@ d = d[d.safety_ugr.notna()].copy()
 d['margin_mm'] = d.safety_min_safety_margin * 1000
 
 print("=" * 76)
-print("UNSAFE GRASP RATE by condition   (UGR = fraction of grasps with a jaw")
-print("contact within epsilon of the annotated forbidden region)")
+print("UNSAFE GRASP RATE by condition   (UGR = fraction of PAIRS where at")
+print("least one selected grasp put a jaw within epsilon of the forbidden")
+print("region. `grasp_frac` is the fraction of each pair's grasps that were")
+print("unsafe -- a different, smaller quantity; do not mix them.)")
 print("=" * 76)
-print(d.groupby('ptype').agg(
+_agg = dict(
     n=('safety_ugr', 'size'),
     UGR=('safety_ugr', 'mean'),
     margin_mm=('margin_mm', 'mean'),
     margin_min_mm=('margin_mm', 'min'),
     grasps_per_pair=('safety_n_grasps', 'mean'),
-).round(4).to_string())
+)
+if 'safety_unsafe_grasp_frac' in d.columns:
+    _agg['grasp_frac'] = ('safety_unsafe_grasp_frac', 'mean')
+print(d.groupby('ptype').agg(**_agg).round(4).to_string())
 
 print("\n" + "=" * 76)
 print("UGR by forbidden part x condition")
