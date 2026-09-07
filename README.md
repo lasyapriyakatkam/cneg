@@ -168,6 +168,26 @@ each time it produced plausible numbers rather than an error. The current key is
 `forbidden` silently collides rows that differ only in the dropped field, and
 the reported `n` stays stable while the result moves.
 
+#### Reproducibility: GEAL is stochastic, PointRefer is not
+
+GEAL's PointNet++ backbone picks the farthest-point-sampling start index with
+`torch.randint`, so its per-point output differs on every forward pass. Two
+clean dumps of the same corpus disagree on 100% of rows. The aggregate is
+stable (`contain` A-vs-C: dz -0.67 and -0.69 across runs, -0.66 reported), so
+effect sizes reproduce; individual heatmaps do not.
+
+`dump_heatmaps_geal.py` now seeds per pair from the stem, which makes a dump
+reproducible and gives both halves of a pair the same sampling draw. When
+comparing two GEAL dumps, use statistics rather than bit-identity:
+
+```bash
+python3 scripts/diff_heatmaps.py OLD NEW              # PointRefer: bit-identity
+python3 scripts/diff_heatmaps.py OLD NEW --stochastic # GEAL: aggregate delta_F
+```
+
+Ground truth must be bit-identical in both modes -- it comes from the
+annotation file and is never model output.
+
 ### 5. Stage 5 - grasp safety
 
 ```bash

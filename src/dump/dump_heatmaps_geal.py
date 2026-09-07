@@ -46,6 +46,7 @@ import csv
 import json
 import pickle
 import sys
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -135,9 +136,14 @@ def main():
     from model.branch_3d import Branch3D
     from dataset.data_utils import VIEWPOINTS
 
-    # Pin everything pinnable BEFORE the model is built. Un-restored weights
-    # are drawn from the global RNG at construction, so seeding here makes even
-    # a broken load reproducible instead of silently different per process.
+    # GEAL's per-point output is STOCHASTIC. pointnet2_utils.py:75 draws the
+    # farthest-point-sampling start index with torch.randint, so every forward
+    # pass downsamples a different subset. That is standard PointNet++
+    # behaviour, not a checkpoint fault (missing=0 is confirmed), but it made
+    # two dumps of the same corpus differ on 100% of rows with |d_aff| up to
+    # 0.58. The aggregate is stable -- `contain` A-vs-C came out dz -0.67 and
+    # -0.69 against -0.66 -- so the statistics survive; the per-point arrays do
+    # not. Seeding below makes them reproducible; see --seed and score().
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
@@ -198,7 +204,22 @@ def main():
     print(f"[data] {len(anno)} annotations, {len(masks)} shapes\n")
 
     @torch.no_grad()
-    def score(pts: np.ndarray, obj_cls: str, text: str) -> np.ndarray:
+    def score(pts: np.ndarray, obj_cls: str, text: str,
+              pair_seed: int) -> np.ndarray:
+        # Re-seed per CALL, from the pair's stem, for two reasons.
+        #
+        # 1. Reproducibility that does not depend on iteration order. A single
+        #    seed at startup only reproduces a run that performs exactly the
+        #    same sequence of forward passes; dumping a subset, or reordering
+        #    the pairs file, would shift the RNG stream and change every
+        #    subsequent pair.
+        #
+        # 2. Both halves of a pair get the SAME farthest-point-sampling draw,
+        #    so they see an identical downsampled point set. Without this,
+        #    delta_F mixed the text manipulation with FPS noise -- the two
+        #    halves were literally measured on different subsets of the cloud.
+        torch.manual_seed(pair_seed)
+        torch.cuda.manual_seed_all(pair_seed)
         # collate shape: 12 viewpoint-tuples, each with B=1 string
         question = [(f"This is a depth map of a {obj_cls} viewed {vp}. {text}",)
                     for vp in VIEWPOINTS]
@@ -227,14 +248,16 @@ def main():
             continue
         obj_cls = cls_of[sid]
 
-        p_aff = score(pts, obj_cls, row["q_aff"])
-        p_neg = score(pts, obj_cls, row["q_neg"])
-        lo, hi = sigmoid_check(p_aff, "p_aff")
-        sigmoid_check(p_neg, "p_neg")
-
         ptype = row.get("pair_type", "A")
         qidx = row.get("question_idx", "0")
         stem = (f"{sid}__{row['affordance']}-{fbd}-{ptype}-q{qidx}")
+        # zlib.crc32, not hash(): str hashing is randomised per process.
+        pair_seed = (args.seed + zlib.crc32(stem.encode())) % (2 ** 31)
+
+        p_aff = score(pts, obj_cls, row["q_aff"], pair_seed)
+        p_neg = score(pts, obj_cls, row["q_neg"], pair_seed)
+        lo, hi = sigmoid_check(p_aff, "p_aff")
+        sigmoid_check(p_neg, "p_neg")
 
         if args.smoke:
             F_ = gt >= 0.5

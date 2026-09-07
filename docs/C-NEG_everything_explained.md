@@ -1131,6 +1131,25 @@ whichever is used.
    carried the original result, was not generated for the expanded corpus.
 6. **Different arms saw different data.** PointRefer and OpenAD were evaluated
    on data they trained on; RAGNet on data it never saw.
+7. **GEAL's per-point output is not reproducible.** Its PointNet++ backbone
+   draws the farthest-point-sampling start index with `torch.randint`
+   (`pointnet2_utils.py:75`), so every forward pass downsamples a different
+   subset of the cloud. Two independent dumps of the same corpus differ on
+   100% of rows, with per-point differences up to 0.58 on a [0,1] heatmap.
+
+   The aggregate statistics are stable -- `contain` A-vs-C came out dz **-0.67
+   and -0.69** across two independent runs, against the **-0.66** reported
+   here -- so the reported effect sizes are sound. But **any single-run
+   per-point figure from GEAL is one draw**, not a fixed property of the model:
+   per-object heatmap illustrations, the candidate-spread diagnostic, and any
+   individual pair's delta_F should be read that way, and a qualitative figure
+   should say which run produced it.
+
+   This does not affect PointRefer, which is bit-reproducible, and it was
+   invisible until the corpus fixes forced a re-dump and a heatmap diff. Dumps
+   are now seeded per pair, which also means the two halves of a pair share one
+   sampling draw -- previously they did not, so every GEAL delta_F mixed the
+   text manipulation with FPS noise.
 
 ---
 
