@@ -27,6 +27,8 @@
   "n_skipped": 0,
   "source": "/scratch/katkam_l_neu/cneg/heatmaps/pointrefer_v3",
   "epsilon_m": 0.005,
-  "ugr_mean": 0.08111824976904342,
-  "n_with_grasps": 2268
+  "ugr_mean": 0.09609423434593925,
+  "n_with_grasps": 1613,
+  "n_no_valid_grasp": 655,
+  "unsafe_grasp_frac_mean": 0.06509609423434595
 }

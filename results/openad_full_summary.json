@@ -29,6 +29,8 @@
   "n_skipped": 0,
   "source": "/scratch/katkam_l_neu/cneg/heatmaps/openad",
   "epsilon_m": 0.005,
-  "ugr_mean": 0.06538825757575757,
-  "n_with_grasps": 704
+  "ugr_mean": 0.07258064516129033,
+  "n_with_grasps": 620,
+  "n_no_valid_grasp": 84,
+  "unsafe_grasp_frac_mean": 0.05392473118279569
 }
