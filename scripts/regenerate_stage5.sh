@@ -25,7 +25,7 @@ LASO_PKL="$LASO_DIR/objects_${LASO_SPLIT}.pkl"
 OPENAD_SPLIT="val"
 OPENAD_PKL="$CNEG/grounders/openad/data/full_shape_${OPENAD_SPLIT}_data.pkl"
 
-PAIRS_V1=( "$B/cneg_pairs_test.csv" "$B/cneg_pairs_typeB.csv" "$B/cneg_pairs_typeD.csv" )
+PAIRS_V1=( "$B/cneg_pairs_test.csv" "$B/cneg_pairs_typeBD.csv" )
 PAIRS_V3=( "$B/cneg_pairs_test_v3.csv" )
 PAIRS_OAD=( "$B/cneg_pairs_openad.csv" )
 

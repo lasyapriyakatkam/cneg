@@ -24,9 +24,11 @@ B="$REPO/benchmark"
 HM="$CNEG/heatmaps"
 OUT="$CNEG/results_v2"          # written fresh; results/ is only touched at the end
 
-# Corpora. The 848-row sets are three dump runs into one directory
-# (test 321 A + 321 C, typeB 103 B, typeD 103 D), so three files are passed.
-PAIRS_V1=( "$B/cneg_pairs_test.csv" "$B/cneg_pairs_typeB.csv" "$B/cneg_pairs_typeD.csv" )
+# Corpora. The 848-row sets are dump runs into one directory: the A/C corpus
+# plus the B/D corpus. typeB and typeD used to be separate files -- typeD had
+# no generator at all -- and are now emitted together by typeB_review.py so
+# their symmetry is structural. Two files, not three.
+PAIRS_V1=( "$B/cneg_pairs_test.csv" "$B/cneg_pairs_typeBD.csv" )
 PAIRS_V2=( "$B/cneg_pairs_test_v2.csv" )
 PAIRS_V3=( "$B/cneg_pairs_test_v3.csv" )
 PAIRS_OAD=( "$B/cneg_pairs_openad.csv" )

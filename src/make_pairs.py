@@ -210,15 +210,26 @@ def main():
                          "safely under n_groups (40) so later wording edits "
                          "cannot silently push a pair over the truncation "
                          "limit. Set 0 to disable the filter.")
+    ap.add_argument("--combo-set", choices=["all", "hazard"], default="all",
+                    help="all: every combination (the v3 corpus). hazard: only "
+                         "the original seven hazard-exclusion combinations, "
+                         "which is what the v1/v2 corpora contained. Both now "
+                         "use the audited vocabulary, so a rebuilt v1 and v2 "
+                         "are identical -- v2 WAS the control-word fix to v1.")
     ap.add_argument("--max-shapes", type=int, default=60,
                     help="per (object, forbidden) combination")
     args = ap.parse_args()
+
+    combos = COMBOS if args.combo_set == "all" else [c for c in COMBOS if c[4]
+                                                     or c[2] == "open"]
+    if args.combo_set == "hazard":
+        print(f"[combo-set hazard] {len(combos)} of {len(COMBOS)} combinations")
 
     masks, cls = load_masks(args.data, args.split)
     qdf = pd.read_csv(args.data / "Affordance-Question.csv")
 
     rows, review, stats = [], [], []
-    for obj, tgt, fbd, part, safe, neg_type in COMBOS:
+    for obj, tgt, fbd, part, safe, neg_type in combos:
         absent0 = ABSENT_PART.get(obj, "wheel")
         qs = questions_for(qdf, obj, tgt, args.questions_per_combo,
                            budget=args.token_budget or None,
