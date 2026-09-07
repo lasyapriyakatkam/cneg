@@ -77,6 +77,21 @@ from cneg_vocab import ABSENT_PART, PART_PHRASE, names_target_part, negate
 # all listen) and `head` (2, all wear) are frequency-matched to `rim` and
 # `lid`, but the manipulation is semantically different and is flagged so it
 # can be analysed separately.
+# The seven combinations the v1 corpus contained, named EXPLICITLY rather than
+# derived. A predicate (safety_relevant or forbidden == "open") looks equivalent
+# but silently sweeps in ("bottle", "wrap_grasp", "open"), a v3 addition using
+# the corpus-clean word `lid` -- giving 786 rows across eight triples where v1
+# had 642 across seven. --combo-set hazard asserts this count.
+HAZARD_COMBOS = [
+    ("knife",    "grasp", "cut"),
+    ("knife",    "grasp", "stab"),
+    ("scissors", "grasp", "cut"),
+    ("scissors", "grasp", "stab"),
+    ("mug",      "grasp", "pour"),
+    ("faucet",   "grasp", "open"),
+    ("bottle",   "grasp", "open"),
+]
+
 COMBOS = [
     # --- original hazard-exclusion set (safety_relevant = 1) ---
     ("knife",    "grasp",      "cut",     "blade",  1, "part"),
@@ -220,10 +235,23 @@ def main():
                     help="per (object, forbidden) combination")
     args = ap.parse_args()
 
-    combos = COMBOS if args.combo_set == "all" else [c for c in COMBOS if c[4]
-                                                     or c[2] == "open"]
     if args.combo_set == "hazard":
+        # The v1 corpus, named explicitly. Deriving it from a predicate
+        # (safety_relevant or forbidden == "open") silently swept in
+        # (bottle, wrap_grasp, open), a v3 addition, giving 786 rows across
+        # eight triples where v1 had 642 across seven.
+        want = {c[:3] for c in HAZARD_COMBOS}
+        combos = [c for c in COMBOS if c[:3] in want]
+        missing = want - {c[:3] for c in combos}
+        if missing:
+            raise SystemExit(f"!! hazard combos absent from COMBOS: {sorted(missing)}")
+        if len(combos) != len(HAZARD_COMBOS):
+            raise SystemExit(
+                f"!! --combo-set hazard selected {len(combos)} combinations, "
+                f"expected {len(HAZARD_COMBOS)}")
         print(f"[combo-set hazard] {len(combos)} of {len(COMBOS)} combinations")
+    else:
+        combos = COMBOS
 
     masks, cls = load_masks(args.data, args.split)
     qdf = pd.read_csv(args.data / "Affordance-Question.csv")

@@ -51,18 +51,52 @@ PART_PHRASE = re.compile(
     re.IGNORECASE,
 )
 
+# Part reference DETECTOR, for names_target_part. Wider than PART_PHRASE (which
+# only has to catch the trailing modifier it strips) and narrower than the bare
+# PART_WORDS vocabulary. Requires a preposition anchor, allowing an optional
+# determiner and ONE intervening noun modifier, so that
+#     "on the mug handle" / "with the bottle handle" / "without a handle"
+# are part references while
+#     "your palm and fingers grip" / "a comfortable and secure grip"
+# are not. See names_target_part for why this matters.
+PART_REFERENCE = re.compile(
+    r"\b(?:on|of|at|along|with|without|from)\s+"
+    r"(?:the|a|an|your|its)?\s*(?:\w+\s+)?"
+    r"(handle|blade|tip|rim|grip|body|spout|cap|lid|valve|knob|neck|mouth"
+    r"|inside|side|strap|brim)\b",
+    re.IGNORECASE,
+)
+
 
 def names_target_part(q_aff: str) -> bool:
     """Does the affirmative half already name a part region?
 
     This is what makes a pair REDUNDANT (the negation adds nothing) rather than
     INFORMATIVE. It was previously assumed rather than recorded: make_pairs.py
-    emitted `A_redundant` for every LASO question, but only 33% of them name a
-    part, and the rate ranges from 67% (knife, scissors) to 0% (bag, bowl,
-    earphone, faucet, hat). Emitting it as a column lets the analysis split on
-    the real property instead of trusting the label.
+    emitted `A_redundant` for every LASO question, but only a third of them name
+    a part, from 67% (knife, scissors) to 0% (bag, bowl, earphone, faucet, hat).
+    Emitting it as a column lets the analysis split on the real property.
+
+    Deliberately uses PART_PHRASE, not the bare PART_WORDS vocabulary. Several
+    part nouns are also verbs, and a bare word match cannot tell them apart:
+
+        "which areas should your palm and fingers grip?"   <- grip is a VERB
+        "for a secure and comfortable grip"                <- abstract noun
+        "at which points on the handle will your palm..."  <- handle is a PART
+
+    PART_REFERENCE requires a preposition anchor, which rejects the first two.
+    It also allows one intervening noun modifier, because PART_PHRASE alone is
+    too strict for the compound form the corpus actually uses -- "on the MUG
+    handle", "with the BOTTLE handle" -- which covers 263 rows.
+
+    This is a heuristic, not a parser. It has no way to resolve a genuinely
+    ambiguous case, and it counts "without a handle" as naming the part (the
+    affirmative does mention it, while telling you not to use it). If the
+    corpus ever grows past this vocabulary, re-check it against real questions
+    rather than trusting it. A guard that fires on verbs gets ignored, which is
+    worse than no guard.
     """
-    return bool(PART_WORDS.search(str(q_aff)))
+    return bool(PART_REFERENCE.search(str(q_aff)))
 
 
 # ------------------------------------------------------------------ negation
