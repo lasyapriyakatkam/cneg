@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Two gates that must BOTH pass before the fresh heatmaps replace the live ones.
 #
+# *** GATE B NEEDS A GPU (it re-dumps the positive control). Run this under
+# *** the same srun/sbatch allocation as scripts/redump_corpora.sh.
+#
+#   srun --gres=gpu:1 --time=0:30:00 --pty bash
 #   bash scripts/redump_verify.sh
 #
 # Gate A -- drift. Re-dumping rewrites __aff.npy and __gt.npy even though only
@@ -18,6 +22,10 @@ set -euo pipefail
 CNEG="${CNEG:-/scratch/katkam_l_neu/cneg}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OLD="$CNEG/heatmaps"; NEW="$CNEG/heatmaps_new"
+# shellcheck source=scripts/_gpu_guard.sh
+source "$(dirname "${BASH_SOURCE[0]}")/_gpu_guard.sh"
+require_gpu "gate B (re-dumping the positive control)"
+
 CONDA_BASE="$(conda info --base)"; source "$CONDA_BASE/etc/profile.d/conda.sh"
 conda activate cneg_metrics
 
@@ -34,6 +42,7 @@ echo "############ GATE B: positive-control determinism ############"
 PC_CSV="$CNEG/data/cneg_positive_control.csv"
 python3 "$REPO/src/make_positive_control.py" --out "$PC_CSV"
 conda deactivate; conda activate cneg_laso
+require_torch_cuda cneg_laso
 python3 "$REPO/src/dump/dump_heatmaps_laso.py" \
     --repo "$CNEG/grounders/LASO" \
     --ckpt "${LASO_CKPT:-$HOME/cneg_ckpts/best_model-cneg_seen_ng40_at_8.24_3.6.37.pt}" \

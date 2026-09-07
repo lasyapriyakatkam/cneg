@@ -8,6 +8,9 @@
 #
 #   conda activate cneg_metrics
 #   bash scripts/regenerate_stage5.sh
+# NO GPU REQUIRED -- make_grasps.py and run_eval.py are pure numpy/scipy and import no
+# torch. Safe on a login node. Only redump_corpora.sh and
+# redump_verify.sh need an srun/sbatch allocation.
 set -euo pipefail
 
 CNEG="${CNEG:-/scratch/katkam_l_neu/cneg}"
