@@ -14,6 +14,8 @@
 # Gate B -- determinism. The positive control sets q_aff == q_neg, so delta_f
 #   must be EXACTLY 0.0. The existing corpus satisfies this on all 436 rows; if
 #   a fresh dump does not, nothing downstream is trustworthy.
+#   NOTE: this gate covers the LASO/PointRefer path only. GEAL is stochastic by
+#   construction (FPS sampling) and is covered by Gate A's --stochastic mode.
 #
 # Neither gate modifies anything. Merging is a separate, explicit step printed
 # at the end.
@@ -22,9 +24,40 @@ set -euo pipefail
 CNEG="${CNEG:-/scratch/katkam_l_neu/cneg}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OLD="$CNEG/heatmaps"; NEW="$CNEG/heatmaps_new"
+DATA="$CNEG/data/LASO_dataset"
+SPLIT="test"
+LASO_REPO="$CNEG/grounders/LASO"
+LASO_CKPT="${LASO_CKPT:-$HOME/cneg_ckpts/best_model-cneg_seen_ng40_at_8.24_3.6.37.pt}"
+PC_CSV="$CNEG/data/cneg_positive_control.csv"
+ARMS_EXACT=(pointrefer pointrefer_v3)
+ARMS_STOCHASTIC=(geal geal_v3 geal_unseen_v3)
+
 # shellcheck source=scripts/_gpu_guard.sh
 source "$(dirname "${BASH_SOURCE[0]}")/_gpu_guard.sh"
-require_gpu "gate B (re-dumping the positive control)"
+
+# --- preflight: validate GATE B's inputs too, before GATE A runs -------------
+# Gate A diffs thousands of .npy files and takes minutes. Gate B previously
+# crashed after all of that, on a missing argument. Everything both gates need
+# is checked up front so a config error costs seconds, not a full Gate A pass.
+MISSING=()
+GPU_ISSUE="$(gpu_status)"
+[ -n "$GPU_ISSUE" ] && MISSING+=("GPU: $GPU_ISSUE")
+[ -d "$DATA" ]                       || MISSING+=("LASO dataset dir $DATA")
+[ -f "$DATA/anno_${SPLIT}.pkl" ]     || MISSING+=("annotations $DATA/anno_${SPLIT}.pkl")
+[ -f "$DATA/Affordance-Question.csv" ] ||   MISSING+=("questions $DATA/Affordance-Question.csv  <- make_positive_control")
+[ -d "$LASO_REPO" ]                  || MISSING+=("LASO repo $LASO_REPO")
+[ -f "$LASO_CKPT" ]                  || MISSING+=("LASO ckpt $LASO_CKPT")
+for n in "${ARMS_EXACT[@]}" "${ARMS_STOCHASTIC[@]}"; do
+  [ -d "$OLD/$n" ] || MISSING+=("old heatmaps $OLD/$n")
+  [ -d "$NEW/$n" ] || MISSING+=("new heatmaps $NEW/$n  <- run redump_corpora.sh")
+done
+if [ ${#MISSING[@]} -gt 0 ]; then
+  echo "ABORT: ${#MISSING[@]} problem(s). No gate was run." >&2
+  printf '  !! %s\n' "${MISSING[@]}" >&2
+  if [ -n "$GPU_ISSUE" ]; then echo >&2; gpu_advice >&2; fi
+  exit 1
+fi
+[ -n "${CNEG_SKIP_GPU_CHECK:-}" ] || echo "GPU ok: $(nvidia-smi -L | head -1)"
 
 CONDA_BASE="$(conda info --base)"; source "$CONDA_BASE/etc/profile.d/conda.sh"
 conda activate cneg_metrics
@@ -41,11 +74,11 @@ echo "############ GATE A: heatmap drift ############"
 # Ground truth must still be bit-identical in BOTH modes; it is read from the
 # annotation file and never produced by the model.
 fail=0
-for n in pointrefer pointrefer_v3; do
+for n in "${ARMS_EXACT[@]}"; do
   echo "--- $n (bit-identity) ---"
   python3 "$REPO/scripts/diff_heatmaps.py" "$OLD/$n" "$NEW/$n" || fail=1
 done
-for n in geal geal_v3 geal_unseen_v3; do
+for n in "${ARMS_STOCHASTIC[@]}"; do
   echo "--- $n (statistics; per-point output is stochastic) ---"
   python3 "$REPO/scripts/diff_heatmaps.py" "$OLD/$n" "$NEW/$n" --stochastic || fail=1
 done
@@ -53,14 +86,14 @@ done
 
 echo
 echo "############ GATE B: positive-control determinism ############"
-PC_CSV="$CNEG/data/cneg_positive_control.csv"
-python3 "$REPO/src/make_positive_control.py" --out "$PC_CSV"
+# --data is REQUIRED by make_positive_control.py; omitting it crashed this gate.
+python3 "$REPO/src/make_positive_control.py" \
+    --data "$DATA" --split "$SPLIT" --out "$PC_CSV"
 conda deactivate; conda activate cneg_laso
 require_torch_cuda cneg_laso
 python3 "$REPO/src/dump/dump_heatmaps_laso.py" \
-    --repo "$CNEG/grounders/LASO" \
-    --ckpt "${LASO_CKPT:-$HOME/cneg_ckpts/best_model-cneg_seen_ng40_at_8.24_3.6.37.pt}" \
-    --data "$CNEG/data/LASO_dataset" --split test --n-groups 40 \
+    --repo "$LASO_REPO" --ckpt "$LASO_CKPT" \
+    --data "$DATA" --split "$SPLIT" --n-groups 40 \
     --pairs "$PC_CSV" --out "$NEW/poscontrol"
 conda deactivate; conda activate cneg_metrics
 python3 "$REPO/src/run_eval.py" --heatmaps "$NEW/poscontrol" \
