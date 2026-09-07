@@ -27,6 +27,11 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from pairing import matched_pairs
+
+# This script's key ALREADY included `target` and so was not affected by the
+# slot-omission bug; it shares the dedup fix. Local CANON is retained because
+# this script uses "C_ctrl" rather than pairing.CANON's "C_ctrl_hint".
 CANON = {
     "A_redundant": "A_hint", "A_hint": "A_hint",
     "B_informative": "B_nohint", "B_nohint": "B_nohint",
@@ -45,14 +50,17 @@ def load(path: str) -> pd.DataFrame:
     q = p.str[3].fillna("q0").astype(str).str.lstrip("q")
     d["qidx"] = pd.to_numeric(q, errors="coerce").fillna(0).astype(int)
     if "object" not in d.columns:
-        # run_eval.py does not carry the object through. Recover it from the
-        # pairs CSV by shape_id -- every shape belongs to exactly one object.
+        # LEGACY PATH. run_eval.py now writes `object` as a real column; this
+        # only runs for CSVs produced before that change.
+        #
+        # This used to pick whichever corpus had the most shape_id overlap.
+        # That is a guess, and it guessed wrong once: it joined OpenAD results
+        # against the LASO corpus, silently dropped 972 rows, and produced a
+        # `contain` table that was nearly written into the thesis. Shape_id
+        # overlap cannot discriminate -- several corpora share shape_ids and
+        # score 100%. So a partial match is now FATAL rather than a warning.
         import glob, os
         cn = os.environ.get("CNEG", "")
-        # Pick the pairs file matching THIS result set. OpenAD results use the
-        # label-based corpus with different shape_ids and capitalisation;
-        # joining against the LASO corpus silently drops rows and mislabels
-        # objects. Choose by overlap with the shape_ids actually present.
         cand = sorted(glob.glob(f"{cn}/data/cneg_pairs_*v3*.csv"))
         want = set(d.shape_id.astype(str))
         best, best_hit = None, -1
@@ -64,37 +72,38 @@ def load(path: str) -> pd.DataFrame:
             hit = len(want & ids)
             if hit > best_hit:
                 best, best_hit = c, hit
-        cand = [best] if best else []
-        print(f"  [matched {best_hit} of {len(want)} shape_ids]")
-        if not cand:
-            raise SystemExit("no 'object' column and no pairs CSV found; "
-                             "set CNEG or add --pairs")
-        pr = pd.read_csv(cand[0], usecols=["shape_id", "object"])
-        pr = pr.drop_duplicates("shape_id")
+        if not best:
+            raise SystemExit(
+                "no `object` column and no pairs CSV found. Re-run run_eval.py "
+                "with --pairs so the column is written, or set CNEG.")
+        print(f"  [legacy object recovery from {os.path.basename(best)}: "
+              f"matched {best_hit} of {len(want)} shape_ids]")
+        pr = pd.read_csv(best, usecols=["shape_id", "object"]).drop_duplicates("shape_id")
         d = d.merge(pr, on="shape_id", how="left")
-        miss = d.object.isna().sum()
+        miss = int(d.object.isna().sum())
         if miss:
-            print(f"  !! {miss} rows have no object match; dropped")
-            d = d[d.object.notna()]
-        print(f"  [object recovered from {os.path.basename(cand[0])}]")
+            raise SystemExit(
+                f"!! {miss} of {len(d)} rows got no object from "
+                f"{os.path.basename(best)}.\n"
+                "!! A PARTIAL join means the wrong corpus was chosen -- this is\n"
+                "!! exactly the failure that dropped 972 rows once before.\n"
+                "!! Re-run run_eval.py with the correct --pairs so `object` is\n"
+                "!! written into per_pair.csv and no guessing is needed.")
     return d
 
 
 def paired(g: pd.DataFrame, t1: str, t2: str, col: str = "delta_f"):
     """Return (n, mean diff, dz, p) for a matched-pair comparison."""
     keys = ["shape_id", "object", "target", "fbd", "qidx"]
-    a = g[g.ptype == t1].set_index(keys)[col]
-    b = g[g.ptype == t2].set_index(keys)[col]
-    a, b = a[~a.index.duplicated()], b[~b.index.duplicated()]
-    ix = a.index.intersection(b.index)
-    if len(ix) < 4:
-        return len(ix), np.nan, np.nan, np.nan
-    x, y = a.loc[ix].values, b.loc[ix].values
+    mp = matched_pairs(g, t1, t2, col=col, keys=keys, label="affordance-vs-object")
+    if mp.n < 4:
+        return mp.n, np.nan, np.nan, np.nan
+    x, y = mp.x, mp.y
     diff = x - y
     if diff.std(ddof=1) == 0:
-        return len(ix), float(diff.mean()), 0.0, np.nan
+        return mp.n, float(diff.mean()), 0.0, np.nan
     t, pv = stats.ttest_rel(x, y)
-    return len(ix), float(diff.mean()), float(diff.mean() / diff.std(ddof=1)), float(pv)
+    return mp.n, float(diff.mean()), float(diff.mean() / diff.std(ddof=1)), float(pv)
 
 
 def stars(p):

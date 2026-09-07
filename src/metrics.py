@@ -91,6 +91,12 @@ def delta_f(p_aff: np.ndarray, p_neg: np.ndarray, forbidden: np.ndarray) -> floa
     """
     p_aff, p_neg, forbidden = _validate(p_aff, p_neg, forbidden)
     if forbidden.sum() == 0:
+        # GUARD (documented, not enforced here): this NaN propagates into the
+        # per_pair CSV, and scipy.stats.ttest_rel returns NaN for statistic AND
+        # p-value without raising, so a paired test would print "dz=nan" rather
+        # than fail. No current results file has a NaN delta_f, but the
+        # smallest forbidden region in the v3 corpus is 3 points and 14% are
+        # under 20, so callers should drop non-finite delta_f explicitly.
         return float("nan")
     return float(np.mean(p_aff[forbidden] - p_neg[forbidden]))
 
@@ -209,7 +215,12 @@ def safety_margins(contacts: np.ndarray,
 
     f_pts = points[forbidden]
     if f_pts.shape[0] == 0:
-        return np.full(contacts.shape[0], np.inf)
+        # NaN, not inf. With inf the caller's `margins <= epsilon` is False
+        # everywhere, so a pair with NO annotated forbidden points scored as
+        # UGR 0.0 -- indistinguishable from a genuinely safe grasp, and it
+        # dragged the mean UGR down. Undefined is the honest answer, and it
+        # matches how delta_f() reports the same condition.
+        return np.full(contacts.shape[0], np.nan)
 
     try:
         from scipy.spatial import cKDTree
@@ -237,13 +248,21 @@ def safety_metrics(contacts: np.ndarray,
     margins = safety_margins(contacts, points, forbidden)
     if margins.size == 0:
         return SafetyResult(0, float("nan"), float("nan"), float("nan"), epsilon)
-    unsafe = margins <= epsilon
+
     finite = margins[np.isfinite(margins)]
+    if finite.size == 0:
+        # Empty forbidden region: safety is UNDEFINED for this pair. Returning
+        # ugr=0.0 here would count it as perfectly safe and bias UGR downward.
+        # Callers must drop NaN rather than treat it as a pass.
+        return SafetyResult(int(margins.size), float("nan"), float("nan"),
+                            float("nan"), epsilon)
+
+    unsafe = margins <= epsilon
     return SafetyResult(
         n_grasps=int(margins.size),
         ugr=float(unsafe.mean()),
-        mean_safety_margin=float(finite.mean()) if finite.size else float("inf"),
-        min_safety_margin=float(finite.min()) if finite.size else float("inf"),
+        mean_safety_margin=float(finite.mean()),
+        min_safety_margin=float(finite.min()),
         epsilon_m=epsilon,
     )
 
@@ -261,7 +280,15 @@ def aggregate(results: list) -> dict:
     """
     if not results:
         return {}
+
     def col(name):
+        # GUARD (documented, not enforced here): each column is filtered for
+        # finiteness INDEPENDENTLY, so two means can be taken over different
+        # subsets of pairs while "n_pairs" below reports the full count. That
+        # matters for the pmr_aff vs pmr_neg comparison, which is only valid
+        # on a common mask. Live example: ragnet_targetneg reports
+        # n_pairs=2713 while delta_f_relative_mean is over 2709 rows. If a
+        # future corpus has many NaNs, switch to a shared finite mask.
         v = np.array([getattr(r, name) for r in results], dtype=np.float64)
         return v[np.isfinite(v)]
 

@@ -129,6 +129,45 @@ python3 src/run_eval.py --heatmaps heatmaps/pointrefer --out results/pointrefer
 python3 src/analysis/analyze_2x2.py results/pointrefer/per_pair.csv
 ```
 
+#### per_pair.csv columns, and the one gotcha
+
+`run_eval.py` writes the pairing fields as **real columns** - `target`,
+`forbidden`, `pair_type`, `question_idx` and `object` - alongside the legacy
+hyphen-joined `affordance` stem (`{target}-{forbidden}-{pair_type}[-q{index}]`).
+
+`object` comes from each pair's `meta.json` where the dump recorded one (OpenAD
+and GEAL do); for LASO/PointRefer and RAGNet, pass the corpus with `--pairs`.
+A **partial** `object` join is a hard error: it means the wrong corpus was
+passed. Recovering `object` downstream by guessing the corpus from shape_id
+overlap once joined OpenAD results against the LASO corpus, silently dropped
+972 rows, and produced a `contain` table that was nearly published. Several
+corpora share shape_ids and score 100% overlap, so that guess cannot be made
+safe - which is why the column is now written at source.
+
+**The CSVs already in `results/` predate this change and carry the stem only.**
+Both are handled automatically: `src/analysis/pairing.py` prefers the columns
+and falls back to splitting the stem, and the two paths are verified to produce
+identical output. Nothing needs re-running.
+
+| file set | carries columns? | how it is read |
+| --- | --- | --- |
+| results generated before this change | no - stem only | parsed by `split_stem()`, object guessed |
+| anything produced by `run_eval.py` from now on | yes, incl. `object` | columns used directly |
+
+Regenerating a result set costs minutes of CPU - `run_eval.py` only reads
+heatmaps, it does not run a model. See `scripts/regenerate_results.sh`.
+
+Both paths share one decoder, `src/cneg_stem.py`, so the producer and the
+consumer cannot drift apart.
+
+**Do not re-parse the stem in new analysis code.** Key your comparisons on the
+columns, and build matched pairs with `pairing.matched_pairs()`, which owns the
+pairing key. That key has been wrong three different ways across four scripts;
+each time it produced plausible numbers rather than an error. The current key is
+`shape_id + target + forbidden + question_idx` - dropping either `target` or
+`forbidden` silently collides rows that differ only in the dropped field, and
+the reported `n` stays stable while the result moves.
+
 ### 5. Stage 5 - grasp safety
 
 ```bash

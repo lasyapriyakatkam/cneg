@@ -17,13 +17,16 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from pairing import matched_pairs, pairing_key, parse_stem
+
 res = sys.argv[1] if len(sys.argv) > 1 else \
       f"{os.environ['CNEG']}/results/pointrefer_full/per_pair.csv"
-d = pd.read_csv(res)
-p = d.affordance.str.split('-')
-d['fbd'], d['ptype'] = p.str[1], p.str[2]
-d['qidx'] = pd.to_numeric(p.str[3].fillna('q0').str.lstrip('q'),
-                          errors='coerce').fillna(0).astype(int)
+# parse_stem supplies `target` as well as `fbd`. Omitting `target` from the
+# pairing key silently collided grasp-* with wrap_grasp-* rows and understated
+# the Stage-5 `contain` n by 60 pairs. See pairing.py.
+d = parse_stem(pd.read_csv(res))
+KEYS = pairing_key(d)
+print(f"pairing key: {KEYS}")
 
 if 'safety_ugr' not in d.columns:
     raise SystemExit("no safety columns -- run run_eval.py with --grasps first")
@@ -50,23 +53,19 @@ print(d.pivot_table(index='fbd', columns='ptype', values='safety_ugr',
 
 
 def paired(g, t1, t2, label, col='safety_ugr'):
-    keys = ['shape_id', 'fbd', 'qidx']
-    a = g[g.ptype == t1].set_index(keys)[col]
-    b = g[g.ptype == t2].set_index(keys)[col]
-    a, b = a[~a.index.duplicated()], b[~b.index.duplicated()]
-    ix = a.index.intersection(b.index)
-    if len(ix) < 3:
+    mp = matched_pairs(g, t1, t2, col=col, keys=KEYS, label=label)
+    if mp.n < 3:
         return
-    x, y = a.loc[ix].values, b.loc[ix].values
+    x, y = mp.x, mp.y
     diff = (x - y).mean()
     if (x - y).std(ddof=1) == 0:
-        print(f"  {label:26s} n={len(ix):3d}  diff={diff:+.4f}  "
-              f"(zero variance -- identical in every pair)")
+        print(f"  {label:26s} n={mp.n:3d}  diff={diff:+.4f}  "
+              f"(zero variance -- identical in every pair){mp.unused_note()}")
         return
     t, pv = stats.ttest_rel(x, y)
     star = '***' if pv < .001 else '**' if pv < .01 else '*' if pv < .05 else ''
-    print(f"  {label:26s} n={len(ix):3d}  diff={diff:+.4f}  "
-          f"t={t:+.2f}  p={pv:.4f} {star}")
+    print(f"  {label:26s} n={mp.n:3d}  diff={diff:+.4f}  "
+          f"t={t:+.2f}  p={pv:.4f} {star}{mp.unused_note()}")
 
 
 print("\n" + "=" * 76)

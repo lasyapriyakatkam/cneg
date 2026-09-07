@@ -12,6 +12,20 @@ Expected layout
     heatmaps/<model>/<shape_id>__<affordance>__gt.npy     float (N,)  probabilistic
     heatmaps/<model>/<shape_id>__<affordance>__meta.json  optional
 
+Output columns
+--------------
+per_pair.csv carries `target`, `forbidden`, `pair_type`, `question_idx` and
+`object` as REAL COLUMNS alongside the legacy hyphen-joined `affordance` stem.
+Consumers should key on the columns; re-parsing the stem by hand caused four
+separate pairing bugs (see src/analysis/pairing.py). The stem is retained so
+existing tooling keeps working.
+
+`object` comes from each pair's meta.json when the dump wrote one (OpenAD and
+GEAL do); otherwise pass the corpus with --pairs (LASO and RAGNet dumps omit
+it). Recovering `object` downstream by guessing which corpus a result set came
+from has already mislabelled one analysis -- it joined OpenAD results against
+the LASO corpus and silently dropped 972 rows.
+
 Optional, for Stage 5:
     grasps/<stem>__points.npy      float (N,3)  metres, same order as heatmaps
     grasps/<stem>__contacts.npy    float (K,2,3) metres, jaw contact points
@@ -33,6 +47,7 @@ from pathlib import Path
 
 import numpy as np
 
+from cneg_stem import SLOT_FIELDS, split_stem
 from metrics import (
     comprehension_metrics, safety_metrics, mask_from_annotation, aggregate,
 )
@@ -56,6 +71,36 @@ def find_pairs(root: Path):
         yield shape_id, affordance, aff_path, neg_path, gt_path, stem
 
 
+def load_object_map(paths) -> dict:
+    """shape_id -> object, from one or more benchmark corpora.
+
+    RAGNet's corpus keys on `image_path`; its shape_id is that path's stem,
+    matching how dump_heatmaps_ragnet.py builds the stem.
+    """
+    m: dict = {}
+    for path in paths:
+        with open(path, newline="") as fh:
+            r = csv.DictReader(fh)
+            cols = r.fieldnames or []
+            if "object" not in cols:
+                raise SystemExit(f"--pairs {path}: no `object` column")
+            if not ({"shape_id", "image_path"} & set(cols)):
+                raise SystemExit(
+                    f"--pairs {path}: needs `shape_id` or `image_path`")
+            use_sid = "shape_id" in cols
+            for row in r:
+                sid = row["shape_id"] if use_sid else Path(row["image_path"]).stem
+                obj = (row["object"] or "").strip()
+                if not obj:
+                    continue
+                if m.get(sid, obj) != obj:
+                    raise SystemExit(
+                        f"--pairs: shape_id {sid!r} maps to both "
+                        f"{m[sid]!r} and {obj!r}; corpora disagree")
+                m[sid] = obj
+    return m
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--heatmaps", required=True, type=Path,
@@ -67,13 +112,23 @@ def main():
                     help="grasp safety threshold in metres (default 5 mm)")
     ap.add_argument("--gt-threshold", type=float, default=0.5,
                     help="binarisation threshold for probabilistic GT masks")
+    ap.add_argument("--pairs", type=Path, nargs="*", default=None,
+                    help="benchmark CSV(s) used to recover `object` by shape_id, "
+                         "for arms whose meta.json omits it (LASO, RAGNet). "
+                         "Accepts several files for concatenated corpora.")
+    ap.add_argument("--allow-missing-objects", action="store_true",
+                    help="permit a partially-resolved `object` column. Off by "
+                         "default: a partial join means the wrong corpus was "
+                         "passed, which has silently mislabelled an analysis.")
     ap.add_argument("--strict", action="store_true",
                     help="abort on the first bad pair instead of skipping")
     args = ap.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
+    obj_map = load_object_map(args.pairs) if args.pairs else {}
     rows, results = [], []
     n_skipped = 0
+    n_obj_meta = 0
 
     for shape_id, aff_name, p_a, p_n, p_gt, stem in find_pairs(args.heatmaps):
         try:
@@ -85,6 +140,12 @@ def main():
             if forbidden.sum() == 0:
                 raise ValueError("ground-truth forbidden region is empty")
 
+            # Decode the stem ONCE, here, and hand downstream the fields as
+            # real columns. A malformed stem is a naming-convention breach
+            # that would misalign every pairing key, so it fails the pair
+            # rather than being guessed at.
+            slots = split_stem(aff_name)
+
             res = comprehension_metrics(a, n, forbidden)
         except Exception as exc:
             msg = f"  skip {shape_id}/{aff_name}: {exc}"
@@ -95,7 +156,24 @@ def main():
             n_skipped += 1
             continue
 
+        # `object` from this pair's own meta.json is authoritative -- it came
+        # from the same corpus row that produced the heatmap. --pairs is the
+        # fallback for dumps that did not record it.
+        obj = None
+        meta_p = args.heatmaps / f"{stem}__meta.json"
+        if meta_p.exists():
+            try:
+                obj = json.load(open(meta_p)).get("object") or None
+            except (json.JSONDecodeError, OSError):
+                obj = None
+        if obj:
+            n_obj_meta += 1
+        else:
+            obj = obj_map.get(shape_id)
+
         row = {"shape_id": shape_id, "affordance": aff_name}
+        row.update(slots)
+        row["object"] = obj if obj else ""
         row.update(res.as_dict())
         results.append(res)
 
@@ -122,10 +200,32 @@ def main():
               file=sys.stderr)
         return 1
 
+    n_obj = sum(1 for r in rows if r.get("object"))
+    if args.pairs and n_obj == 0:
+        raise SystemExit(
+            f"!! --pairs resolved `object` for 0 of {len(rows)} rows.\n"
+            "!! That corpus does not describe these heatmaps -- wrong file.")
+    if 0 < n_obj < len(rows) and not args.allow_missing_objects:
+        miss = sorted({r["shape_id"] for r in rows if not r.get("object")})
+        raise SystemExit(
+            f"!! `object` resolved for only {n_obj} of {len(rows)} rows.\n"
+            f"!! {len(miss)} shape_ids unmatched, e.g. {miss[:3]}\n"
+            "!! A PARTIAL join means the wrong corpus was passed. Guessing the\n"
+            "!! corpus downstream once dropped 972 rows and produced a table\n"
+            "!! that was nearly published. Pass the right --pairs, or\n"
+            "!! --allow-missing-objects if this really is expected.")
+    if n_obj == 0:
+        print("  note: no `object` column written (no meta.json object, no "
+              "--pairs). Per-object analysis will not be available.",
+              file=sys.stderr)
+    else:
+        print(f"  object: {n_obj}/{len(rows)} rows "
+              f"({n_obj_meta} from meta.json, {n_obj - n_obj_meta} from --pairs)")
+
     csv_path = args.out / "per_pair.csv"
     fields = sorted({k for r in rows for k in r})
-    fields = (["shape_id", "affordance"]
-              + [f for f in fields if f not in ("shape_id", "affordance")])
+    lead = ["shape_id", "affordance", *SLOT_FIELDS, "object"]
+    fields = lead + [f for f in fields if f not in lead]
     with open(csv_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
