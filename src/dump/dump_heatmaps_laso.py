@@ -198,6 +198,10 @@ def main():
     ap.add_argument("--check-tokens", action="store_true",
                     help="tokenizer-only check; no GPU, no checkpoint needed")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--allow-missing-keys", action="store_true",
+                    help="dump even if the checkpoint misses parameters. Those "
+                         "weights stay RANDOM; never for reported numbers.")
     args = ap.parse_args()
 
     sys.path.insert(0, str(args.repo))
@@ -225,11 +229,28 @@ def main():
     ck = torch.load(args.ckpt, map_location="cpu")
     state = ck.get("model", ck)
     missing, unexpected = model.load_state_dict(state, strict=False)
-    if missing or unexpected:
-        print(f"[ckpt] !! missing={len(missing)} unexpected={len(unexpected)}")
-        print(f"[ckpt] !! e.g. missing {missing[:3]} unexpected {unexpected[:3]}")
+    if unexpected:
+        # Benign: extra keys in the checkpoint are simply ignored.
+        print(f"[ckpt] {len(unexpected)} unused keys in checkpoint, "
+              f"e.g. {unexpected[:3]}")
+    if missing:
+        # NOT benign. strict=False leaves these at a fresh random init, drawn
+        # from the global RNG, so the model is part checkpoint and part noise
+        # and differs in every process. This is the bug that made all three
+        # GEAL arms drift on 100% of rows; PointRefer is clean today, and this
+        # keeps it that way.
+        print(f"[ckpt] !! missing={len(missing)} e.g. {missing[:3]}",
+              file=sys.stderr)
         print("[ckpt] !! almost always an n_groups mismatch -- pos1d is "
-              "[1, n_groups, emb_dim] and gpb has n_groups tokens")
+              "[1, n_groups, emb_dim] and gpb has n_groups tokens",
+              file=sys.stderr)
+        if not args.allow_missing_keys:
+            raise SystemExit(
+                "[ckpt] !! refusing to dump: those weights would stay RANDOM "
+                "and differ per process. Fix --n-groups, or pass "
+                "--allow-missing-keys to reproduce an old run.")
+        print("[ckpt] !! --allow-missing-keys set; weights are PART RANDOM.",
+              file=sys.stderr)
     else:
         print("[ckpt] state_dict loaded cleanly")
     model.to(device).eval()
