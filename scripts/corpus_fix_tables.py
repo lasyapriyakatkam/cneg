@@ -5,7 +5,7 @@
     python3 scripts/corpus_fix_tables.py > after.md # then diff against before.md
 
   1. knife pooled B-vs-D  (PointRefer, OpenAD, GEAL)   -- the headline
-  2. A-vs-C on the v1 and v2 corpora
+  2. A-vs-C on the v1 corpus (v2 retired)
   3. v3 per-affordance A-vs-C  (PointRefer, GEAL, GEAL-unseen)
 """
 from __future__ import annotations
@@ -66,11 +66,12 @@ def main() -> int:
         print(f"| {lab} | {n} | {dz:+.2f} | {fp(pv)} {st(pv)} |" if dz is not None
               else f"| {lab} | {n} | — | — |")
 
-    print("\n\n### 2. A vs C on the v1 / v2 corpora (knife pooled)\n")
+    print("\n\n### 2. A vs C on the v1 corpus (knife pooled)\n")
     print("| corpus | arm | n | dz | p |")
     print("| --- | --- | ---: | ---: | ---: |")
-    for corpus, names in [("v1", ["pointrefer", "geal"]),
-                          ("v2", ["pointrefer_v2", "geal_v2"])]:
+    # v2 retired: it was the control-word fix to v1, and once `tip` is
+    # corrected the two corpora are identical.
+    for corpus, names in [("v1", ["pointrefer", "geal"])]:
         for name in names:
             try:
                 d, K = load(name)

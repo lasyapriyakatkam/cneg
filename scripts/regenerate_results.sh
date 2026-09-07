@@ -22,14 +22,16 @@ CNEG="${CNEG:-/scratch/katkam_l_neu/cneg}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 B="$REPO/benchmark"
 HM="$CNEG/heatmaps"
-OUT="$CNEG/results_v2"          # written fresh; results/ is only touched at the end
+OUT="$CNEG/results_regen"       # written fresh; results/ is only touched at the end
 
+# v2 is RETIRED: it was the control-word fix to v1, and once `tip` is corrected
+# the two corpora are identical. See benchmark/README.md.
+#
 # Corpora. The 848-row sets are dump runs into one directory: the A/C corpus
 # plus the B/D corpus. typeB and typeD used to be separate files -- typeD had
 # no generator at all -- and are now emitted together by typeB_review.py so
 # their symmetry is structural. Two files, not three.
 PAIRS_V1=( "$B/cneg_pairs_test.csv" "$B/cneg_pairs_typeBD.csv" )
-PAIRS_V2=( "$B/cneg_pairs_test_v2.csv" )
 PAIRS_V3=( "$B/cneg_pairs_test_v3.csv" )
 PAIRS_OAD=( "$B/cneg_pairs_openad.csv" )
 PAIRS_OAD_V3=( "$B/cneg_pairs_openad_v3.csv" )
@@ -50,13 +52,13 @@ MISSING=()
 need_dir () { [ -d "$1" ] || MISSING+=("dir   $1   <- $2"); }
 need_file() { [ -f "$1" ] || MISSING+=("file  $1   <- $2"); }
 
-for d in pointrefer pointrefer_v2 pointrefer_v3 \
-         geal geal_v2 geal_v3 geal_unseen_v3 \
+for d in pointrefer pointrefer_v3 \
+         geal geal_v3 geal_unseen_v3 \
          openad openad_abl_clip openad_abl_roberta openad_abl_bert \
          openad_abl_minilm ragnet_targetneg; do
   need_dir "$HM/$d" "heatmaps for $d"
 done
-for f in "${PAIRS_V1[@]}" "${PAIRS_V2[@]}" "${PAIRS_V3[@]}" \
+for f in "${PAIRS_V1[@]}" "${PAIRS_V3[@]}" \
          "${PAIRS_OAD[@]}" "${PAIRS_OAD_V3[@]}" "${PAIRS_RAGNET[@]}"; do
   need_file "$f" "corpus"
 done
@@ -97,7 +99,6 @@ run () {  # run <name> <heatmap-subdir> [extra args...]
 # LASO dumps do not record `object` in meta.json, so the corpus is required.
 run pointrefer           pointrefer    --pairs "${PAIRS_V1[@]}"
 run pointrefer_full      pointrefer    --pairs "${PAIRS_V1[@]}" --grasps "$GRASPS_PR_V1"
-run pointrefer_v2        pointrefer_v2 --pairs "${PAIRS_V2[@]}"
 run pointrefer_v3        pointrefer_v3 --pairs "${PAIRS_V3[@]}"
 run pointrefer_v3_stage5 pointrefer_v3 --pairs "${PAIRS_V3[@]}" --grasps "$GRASPS_PR_V3"
 
@@ -106,7 +107,6 @@ run pointrefer_v3_stage5 pointrefer_v3 --pairs "${PAIRS_V3[@]}" --grasps "$GRASP
 # wins, --pairs only fills gaps, and a partial result still fails loudly).
 # No --grasps: GEAL Stage 5 is not applicable, see the note above.
 run geal           geal           --pairs "${PAIRS_V1[@]}"
-run geal_v2        geal_v2        --pairs "${PAIRS_V2[@]}"
 run geal_v3        geal_v3        --pairs "${PAIRS_V3[@]}"
 run geal_unseen_v3 geal_unseen_v3 --pairs "${PAIRS_V3[@]}"
 
