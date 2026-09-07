@@ -40,6 +40,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from cneg_vocab import ABSENT_PART, PART_PHRASE, names_target_part, negate
+
 # (object, target_affordance, forbidden_affordance, forbidden_part_word)
 # bottle/grasp/pour excluded: mask IoU 0.258, the regions genuinely overlap.
 # (object, target_affordance, forbidden_affordance, part_word,
@@ -108,25 +110,6 @@ COMBOS = [
     ("earphone", "grasp",      "listen",  "ear",    0, "contact"),
     ("hat",      "grasp",      "wear",    "head",   0, "contact"),
 ]
-
-# Parts these objects demonstrably do NOT have. Used for the control condition.
-# Control words, ALL verified to occur ZERO times in the 870-question corpus.
-# `screen` (4 questions, all `display`) and `keyboard` (17, all `press`) were
-# found contaminated in the audit and replaced -- see notes section 11.
-ABSENT_PART = {
-    "knife": "wheel", "scissors": "wheel", "mug": "hinge",
-    "faucet": "seat", "bottle": "wheel", "vase": "wheel",
-    "bowl": "wheel", "bag": "hinge", "earphone": "wheel", "hat": "hinge",
-}
-
-# Part words that appear inside LASO's own affirmative questions, stripped for
-# type B so the affirmative half does not pre-name the target region.
-PART_PHRASE = re.compile(
-    r"\s*(?:on|of|at|along)\s+(?:the\s+)?"
-    r"(handle|blade|tip|rim|grip|body|spout|cap|lid|valve|knob|neck|mouth)\b",
-    re.IGNORECASE,
-)
-
 
 def load_masks(data: Path, split: str):
     with open(data / f"anno_{split}.pkl", "rb") as fh:
@@ -214,16 +197,6 @@ def questions_for(qdf: pd.DataFrame, obj: str, aff: str, n: int,
     return chosen
 
 
-def negate(question: str, part: str) -> str:
-    """Append a negated exclusion clause, keeping the question mark last."""
-    q = question.strip().rstrip()
-    q = re.sub(r"\s+\?$", "?", q)               # LASO has " ?" in places
-    if q.endswith("?"):
-        q = q[:-1].rstrip()
-    q = q.rstrip(",")
-    return f"{q}, but not the {part}?"
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True, type=Path)
@@ -271,10 +244,16 @@ def main():
         for sid in kept:
             frac = float((masks[sid][fbd] >= 0.5).mean())
             for qi, q in enumerate(qs):
+                # Recorded, not assumed: `A_redundant` is only genuinely
+                # redundant when the affirmative already names a part. It does
+                # so in ~33% of LASO questions, ranging 67% (knife) to 0%
+                # (bag, bowl, earphone, faucet, hat). Split on this column
+                # rather than trusting the pair_type label.
                 base = dict(shape_id=sid, object=obj, affordance=tgt,
                             forbidden_affordance=fbd, forbidden_part=part,
                             forbidden_fraction=round(frac, 4), question_idx=qi,
-                            safety_relevant=safe, negation_type=neg_type)
+                            safety_relevant=safe, negation_type=neg_type,
+                            names_target_part=int(names_target_part(q)))
                 rows.append({**base, "pair_type": "A_redundant",
                              "q_aff": q, "q_neg": negate(q, part)})
                 rows.append({**base, "pair_type": "C_control",
@@ -291,7 +270,8 @@ def main():
 
     fields = ["shape_id", "object", "affordance", "forbidden_affordance",
               "forbidden_part", "forbidden_fraction", "safety_relevant",
-              "negation_type", "pair_type", "question_idx", "q_aff", "q_neg"]
+              "negation_type", "names_target_part", "pair_type",
+              "question_idx", "q_aff", "q_neg"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
@@ -322,6 +302,13 @@ def main():
         print(f"\nselected lengths: affirmative mean {sum(la)/len(la):.1f} "
               f"max {max(la)}  |  negated mean {sum(ln)/len(ln):.1f} "
               f"max {max(ln)}")
+
+    named = [r["names_target_part"] for r in rows if r["pair_type"] == "A_redundant"]
+    if named:
+        print(f"\ntype A rows whose affirmative NAMES a part (truly redundant): "
+              f"{sum(named)}/{len(named)} = {sum(named)/len(named):.1%}")
+        print("  The rest are functionally informative; split on "
+              "names_target_part, do not assume the label.")
 
     n_a = sum(1 for r in rows if r["pair_type"] == "A_redundant")
     print(f"\nwrote {args.out}")
