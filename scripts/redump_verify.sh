@@ -14,8 +14,12 @@
 # Gate B -- determinism. The positive control sets q_aff == q_neg, so delta_f
 #   must be EXACTLY 0.0. The existing corpus satisfies this on all 436 rows; if
 #   a fresh dump does not, nothing downstream is trustworthy.
-#   NOTE: this gate covers the LASO/PointRefer path only. GEAL is stochastic by
-#   construction (FPS sampling) and is covered by Gate A's --stochastic mode.
+#   Run for BOTH arms. For PointRefer it tests that inference is deterministic.
+#   For GEAL it tests something stronger and otherwise unverified: GEAL's
+#   per-point output IS stochastic (FPS sampling), and dump_heatmaps_geal.py
+#   works around that by seeding per pair from the stem so both halves share
+#   one draw. If that seeding works, delta_f is exactly zero here too. Nothing
+#   else checks it.
 #
 # Neither gate modifies anything. Merging is a separate, explicit step printed
 # at the end.
@@ -28,6 +32,8 @@ DATA="$CNEG/data/LASO_dataset"
 SPLIT="test"
 LASO_REPO="$CNEG/grounders/LASO"
 LASO_CKPT="${LASO_CKPT:-$HOME/cneg_ckpts/best_model-cneg_seen_ng40_at_8.24_3.6.37.pt}"
+GEAL_REPO="$CNEG/grounders/geal"
+GEAL_CKPT="$GEAL_REPO/ckpt/laso_seen.pt"
 PC_CSV="$CNEG/data/cneg_positive_control.csv"
 ARMS_EXACT=(pointrefer pointrefer_v3)
 ARMS_STOCHASTIC=(geal geal_v3 geal_unseen_v3)
@@ -47,6 +53,8 @@ GPU_ISSUE="$(gpu_status)"
 [ -f "$DATA/Affordance-Question.csv" ] ||   MISSING+=("questions $DATA/Affordance-Question.csv  <- make_positive_control")
 [ -d "$LASO_REPO" ]                  || MISSING+=("LASO repo $LASO_REPO")
 [ -f "$LASO_CKPT" ]                  || MISSING+=("LASO ckpt $LASO_CKPT")
+[ -d "$GEAL_REPO" ]                  || MISSING+=("GEAL repo $GEAL_REPO")
+[ -f "$GEAL_CKPT" ]                  || MISSING+=("GEAL ckpt $GEAL_CKPT")
 for n in "${ARMS_EXACT[@]}" "${ARMS_STOCHASTIC[@]}"; do
   [ -d "$OLD/$n" ] || MISSING+=("old heatmaps $OLD/$n")
   [ -d "$NEW/$n" ] || MISSING+=("new heatmaps $NEW/$n  <- run redump_corpora.sh")
@@ -99,17 +107,30 @@ conda deactivate; conda activate cneg_metrics
 python3 "$REPO/src/run_eval.py" --heatmaps "$NEW/poscontrol" \
     --pairs "$PC_CSV" --out "$CNEG/results_pc"
 
-python3 - "$CNEG/results_pc/per_pair.csv" <<'PY'
-import sys, pandas as pd
-d = pd.read_csv(sys.argv[1])
-bad = int((d.delta_f != 0.0).sum())
-print(f"  delta_f == 0.0 exactly : {len(d)-bad}/{len(d)} rows")
-print(f"  max |delta_f|          : {d.delta_f.abs().max():.3e}")
-if bad:
-    print("\n  !! q_aff == q_neg did NOT give delta_f == 0. Inference is")
-    print("  !! nondeterministic; every measured delta_f includes that noise.")
-    sys.exit(1)
-PY
+echo
+echo "--- B1: PointRefer (tests that inference is deterministic) ---"
+bfail=0
+python3 "$REPO/scripts/check_zero_delta.py" \
+    "$CNEG/results_pc/per_pair.csv" --arm pointrefer || bfail=1
+
+echo
+echo "--- B2: GEAL (tests that per-pair FPS seeding takes effect) ---"
+# NOT a determinism test in the PointRefer sense: GEAL's per-point output is
+# stochastic by construction. This checks that both halves of a pair get the
+# SAME farthest-point-sampling draw, so identical questions cancel exactly.
+conda deactivate; conda activate cneg_geal
+require_torch_cuda cneg_geal
+python3 "$REPO/src/dump/dump_heatmaps_geal.py" \
+    --repo "$GEAL_REPO" --ckpt "$GEAL_CKPT" \
+    --data "$DATA" --split "$SPLIT" \
+    --pairs "$PC_CSV" --out "$NEW/poscontrol_geal"
+conda deactivate; conda activate cneg_metrics
+python3 "$REPO/src/run_eval.py" --heatmaps "$NEW/poscontrol_geal" \
+    --pairs "$PC_CSV" --out "$CNEG/results_pc_geal"
+python3 "$REPO/scripts/check_zero_delta.py" \
+    "$CNEG/results_pc_geal/per_pair.csv" --arm geal || bfail=1
+
+[ $bfail -eq 0 ] || { echo; echo "GATE B FAILED -- do not merge."; exit 1; }
 
 cat <<'MSG'
 
