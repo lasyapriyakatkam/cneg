@@ -13,8 +13,17 @@ set -euo pipefail
 CNEG="${CNEG:-/scratch/katkam_l_neu/cneg}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 B="$REPO/benchmark"
-LASO="$CNEG/data/LASO_dataset"
-OPENAD_PKL="$CNEG/data/full_shape_val_data.pkl"
+# make_grasps.py --data conventions differ per arm (see load_objects()):
+#   laso   -- a DIRECTORY containing objects_{split}.pkl
+#   openad -- the full_shape_{split}_data.pkl FILE itself (a directory also
+#             works, but the file is passed explicitly so a wrong path fails
+#             here rather than resolving to something unintended)
+LASO_DIR="$CNEG/data/LASO_dataset"
+LASO_SPLIT="test"
+LASO_PKL="$LASO_DIR/objects_${LASO_SPLIT}.pkl"
+
+OPENAD_SPLIT="val"
+OPENAD_PKL="$CNEG/grounders/openad/data/full_shape_${OPENAD_SPLIT}_data.pkl"
 
 PAIRS_V1=( "$B/cneg_pairs_test.csv" "$B/cneg_pairs_typeB.csv" "$B/cneg_pairs_typeD.csv" )
 PAIRS_V3=( "$B/cneg_pairs_test_v3.csv" )
@@ -24,8 +33,10 @@ MISSING=()
 for f in "${PAIRS_V1[@]}" "${PAIRS_V3[@]}" "${PAIRS_OAD[@]}"; do
   [ -f "$f" ] || MISSING+=("corpus $f")
 done
-[ -d "$LASO" ]      || MISSING+=("LASO dataset $LASO")
-[ -f "$OPENAD_PKL" ]|| MISSING+=("OpenAD pkl $OPENAD_PKL")
+# Check the actual pickle files, not just their parent directories: an
+# existing-but-wrong directory is exactly how this aborted last time.
+[ -f "$LASO_PKL" ]   || MISSING+=("LASO point clouds $LASO_PKL")
+[ -f "$OPENAD_PKL" ] || MISSING+=("OpenAD point clouds $OPENAD_PKL")
 for d in pointrefer pointrefer_v3 openad; do
   [ -d "$CNEG/heatmaps/$d" ] || MISSING+=("heatmaps $CNEG/heatmaps/$d")
 done
@@ -36,14 +47,16 @@ if [ ${#MISSING[@]} -gt 0 ]; then
 fi
 
 echo "### 1/2  re-selecting grasps ###"
-python3 "$REPO/src/stage5/make_grasps.py" --data "$LASO" --split test \
+python3 "$REPO/src/stage5/make_grasps.py" \
+    --data "$LASO_DIR" --split "$LASO_SPLIT" \
     --heatmaps "$CNEG/heatmaps/pointrefer"    --out "$CNEG/grasps" \
     --pairs "${PAIRS_V1[@]}"
-python3 "$REPO/src/stage5/make_grasps.py" --data "$LASO" --split test \
+python3 "$REPO/src/stage5/make_grasps.py" \
+    --data "$LASO_DIR" --split "$LASO_SPLIT" \
     --heatmaps "$CNEG/heatmaps/pointrefer_v3" --out "$CNEG/grasps_pr_v3" \
     --pairs "${PAIRS_V3[@]}"
-python3 "$REPO/src/stage5/make_grasps.py" --data "$OPENAD_PKL" --split val \
-    --data-format openad \
+python3 "$REPO/src/stage5/make_grasps.py" \
+    --data "$OPENAD_PKL" --split "$OPENAD_SPLIT" --data-format openad \
     --heatmaps "$CNEG/heatmaps/openad"        --out "$CNEG/grasps_openad" \
     --pairs "${PAIRS_OAD[@]}"
 

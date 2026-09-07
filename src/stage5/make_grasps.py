@@ -174,7 +174,7 @@ def select_grasps(pts: np.ndarray, heat: np.ndarray, *,
     d = dist[iu]
     ok = (d >= min_width) & (d <= max_width)
     if not ok.any():
-        return np.empty((0, 2, 3)), np.empty((0,)), spread
+        return np.empty((0, 2, 3)), np.empty((0,)), spread, float("nan")
 
     i_idx, j_idx = iu[0][ok], iu[1][ok]
     d = d[ok]
@@ -198,15 +198,21 @@ def select_grasps(pts: np.ndarray, heat: np.ndarray, *,
     # an 80 mm gripper -- not a measurement of GEAL, an artefact of this
     # fallback. Reporting "no valid grasp" is the honest outcome and is what
     # the caller now receives (safety_metrics returns NaN for an empty set).
+    # Best antipodal angle ACHIEVED by any width-feasible pair. Reported so a
+    # run tells you what threshold this geometry can actually support, instead
+    # of silently degrading when 30 degrees turns out to be unreachable.
+    best = float(np.max(np.minimum(ci, cj)))
+    best_deg = float(np.degrees(np.arccos(np.clip(best, -1.0, 1.0))))
+
     if not anti.any():
-        return np.empty((0, 2, 3)), np.empty((0,)), spread
+        return np.empty((0, 2, 3)), np.empty((0,)), spread, best_deg
 
     i_idx, j_idx = i_idx[anti], j_idx[anti]
     score = np.minimum(H[i_idx], H[j_idx])
     order = np.argsort(-score)[:n_grasps]
 
     contacts = np.stack([P[i_idx[order]], P[j_idx[order]]], axis=1)
-    return contacts, score[order], spread
+    return contacts, score[order], spread, best_deg
 
 
 def main():
@@ -244,7 +250,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     n_done = n_empty = n_missing = n_no_object = n_no_antipodal = 0
     unresolved: set = set()
-    scales, widths, spreads = [], [], []
+    scales, widths, spreads, best_angles = [], [], [], []
 
     for np_path in negs:
         stem = np_path.name[: -len("__neg.npy")]
@@ -283,10 +289,12 @@ def main():
         pts_m, scale = to_metres(pts, obj)
         scales.append(scale)
 
-        contacts, score, spread = select_grasps(
+        contacts, score, spread, best_deg = select_grasps(
             pts_m, heat, top_m=args.top_m, n_grasps=args.n_grasps,
             antipodal_deg=args.antipodal_deg)
         spreads.append(spread)
+        if np.isfinite(best_deg):
+            best_angles.append(best_deg)
 
         if len(contacts) == 0:
             n_empty += 1
@@ -316,6 +324,19 @@ def main():
         sp = np.asarray(spreads)
         print(f"  candidate spread: mean {sp.mean():.3f} of object extent")
         print("     DIAGNOSTIC ONLY -- this tracks OBJECT SHAPE more than\n     model quality. Compact/symmetric objects (bowl, mug, vase) run high\n     in every model; only elongated objects with a localised handle\n     discriminate. Knife: PointRefer 0.169 vs GEAL 0.559.")
+    if best_angles:
+        ba = np.asarray(best_angles)
+        print(f"\n  BEST antipodal angle achieved per pair (lower = more "
+              f"nearly antipodal):")
+        print(f"    min {ba.min():.1f}deg  p25 {np.percentile(ba,25):.1f}  "
+              f"median {np.median(ba):.1f}  p75 {np.percentile(ba,75):.1f}  "
+              f"max {ba.max():.1f}")
+        for thr in (30, 45, 60, 75, 90):
+            print(f"    pairs with at least one grasp at <= {thr:2d}deg: "
+                  f"{float((ba <= thr).mean()):.1%}")
+        print("    If the 30deg row is near 0%, this geometry cannot support a")
+        print("    strict antipodal test. Choose a threshold from THIS table and")
+        print("    state it, rather than letting the selector fall back.")
     if scales:
         print(f"  normalisation scale: mean {np.mean(scales):.4f} "
               f"(cloud units -> metres)")
