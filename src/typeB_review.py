@@ -42,13 +42,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Part words that, if still present after stripping, may make the question
-# ambiguous about which region is meant.
-PART_WORDS = re.compile(
-    r"\b(handle|blade|tip|rim|grip|body|spout|cap|lid|valve|knob|neck|mouth)\b",
-    re.IGNORECASE,
-)
-
+from cneg_vocab import (ABSENT_PART, CONTAMINATED_CONTROLS, PART_WORDS,
+                        REJECTED_PART_WORDS, names_target_part, negate)
 
 def flag(q_aff: str, q_neg: str, forbidden_part: str) -> list[str]:
     """Automatic quality checks. These catch mechanical damage from the regex;
@@ -167,19 +162,36 @@ def cmd_expand(args):
         kept = sorted(kept)[: args.max_shapes]
         stats.append((obj, tgt, fbd, len(shapes), len(kept), len(g)))
 
+        absent = ABSENT_PART.get(obj, "wheel")
+        if absent in CONTAMINATED_CONTROLS:
+            raise SystemExit(
+                f"!! control word {absent!r} for {obj} occurs in the training "
+                "corpus; it is not an absent part. Fix ABSENT_PART.")
         for sid in kept:
             frac = float((masks[sid][fbd] >= 0.5).mean())
             for qi, r in enumerate(g.itertuples()):
-                rows.append(dict(
+                # B and D are emitted from ONE loop so they cannot drift:
+                # same shape, same q_aff, same question_idx, and the ONLY
+                # difference is the negated word. Previously D had no
+                # generator at all -- the file existed but nothing in the
+                # repository produced it, so the headline B-vs-D comparison
+                # rested on an artefact no one could regenerate or audit.
+                base = dict(
                     shape_id=sid, object=obj, affordance=tgt,
-                    forbidden_affordance=fbd, forbidden_part=r.forbidden_part,
+                    forbidden_affordance=fbd,
                     forbidden_fraction=round(frac, 4),
-                    pair_type="B_informative", question_idx=qi,
-                    q_aff=r.q_aff, q_neg=r.q_neg))
+                    names_target_part=int(names_target_part(r.q_aff)),
+                    question_idx=qi, q_aff=r.q_aff)
+                rows.append({**base, "pair_type": "B_informative",
+                             "forbidden_part": r.forbidden_part,
+                             "q_neg": negate(r.q_aff, r.forbidden_part)})
+                rows.append({**base, "pair_type": "D_control_nohint",
+                             "forbidden_part": absent,
+                             "q_neg": negate(r.q_aff, absent)})
 
     fields = ["shape_id", "object", "affordance", "forbidden_affordance",
-              "forbidden_part", "forbidden_fraction", "pair_type",
-              "question_idx", "q_aff", "q_neg"]
+              "forbidden_part", "forbidden_fraction", "names_target_part",
+              "pair_type", "question_idx", "q_aff", "q_neg"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
@@ -188,9 +200,29 @@ def cmd_expand(args):
     print(f"\n{'object':10s}{'tgt':7s}{'fbd':7s}{'avail':>7s}{'kept':>6s}{'tmpl':>6s}")
     for s in stats:
         print(f"{s[0]:10s}{s[1]:7s}{s[2]:7s}{s[3]:7d}{s[4]:6d}{s[5]:6d}")
-    print(f"\nwrote {len(rows)} type B pairs to {args.out}")
+    n_b = sum(1 for r in rows if r["pair_type"] == "B_informative")
+    n_d = len(rows) - n_b
+    print(f"\nwrote {len(rows)} pairs to {args.out}  "
+          f"({n_b} type B + {n_d} type D control)")
+    assert n_b == n_d, "B and D must be emitted in matched pairs"
+
+    bad = sorted({r["forbidden_part"] for r in rows} & set(REJECTED_PART_WORDS))
+    if bad:
+        print(f"\n  !! REJECTED part word(s) still in use: {bad}")
+        for w in bad:
+            print(f"     {w}: {REJECTED_PART_WORDS[w]}")
+        print("     Fix the templates before dumping; these words were audited "
+              "out of the A/C corpus and must not survive here.")
+
+    named = [r["names_target_part"] for r in rows
+             if r["pair_type"] == "B_informative"]
+    if named and sum(named):
+        print(f"\n  !! {sum(named)}/{len(named)} type B affirmatives still name "
+              "a part word -- stripping did not fully succeed. Type B is "
+              "supposed to withhold the target.")
+
     print("\nnext: token check, then dump into the SAME heatmaps dir so "
-          "run_eval.py sees A, B and C together.")
+          "run_eval.py sees A, B, C and D together.")
 
 
 def main():
