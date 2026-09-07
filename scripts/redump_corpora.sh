@@ -3,10 +3,20 @@
 #   * negate() preserves the sentence register (342 v3 rows had "., but not X?")
 #   * `tip` -> `blade` for stab, `screen` -> `hinge` for mug's control
 #
-# Both change q_neg, so the negated heatmaps must be recomputed. This is the
-# only GPU step; budget ~30-45 min for all five arms.
+# Both change q_neg, so the negated heatmaps must be recomputed.
 #
+# *** THIS STEP NEEDS A GPU. It must run under srun or sbatch. ***
+# On a login node the dumper does not error -- it hangs. A preflight now
+# aborts instead, but request the allocation first:
+#
+#   srun --gres=gpu:1 --time=1:30:00 --pty bash
 #   bash scripts/redump_corpora.sh
+#
+# or:
+#
+#   sbatch --gres=gpu:1 --time=1:30:00 scripts/redump_corpora.sh
+#
+# Budget ~30-45 min for all five arms.
 #
 # Dumps into a FRESH tree ($CNEG/heatmaps_new) and does NOT touch the live one.
 # Merging happens only after scripts/diff_heatmaps.py and the positive-control
@@ -43,7 +53,12 @@ PAIRS_V1=( "$B/cneg_pairs_test.csv" "$B/cneg_pairs_typeBD.csv" )
 PAIRS_V3=( "$B/cneg_pairs_test_v3.csv" )
 
 # --- preflight ----------------------------------------------------------------
+# shellcheck source=scripts/_gpu_guard.sh
+source "$(dirname "${BASH_SOURCE[0]}")/_gpu_guard.sh"
+
 MISSING=()
+GPU_ISSUE="$(gpu_status)"
+[ -n "$GPU_ISSUE" ] && MISSING+=("GPU: $GPU_ISSUE")
 [ -d "$DATA" ]        || MISSING+=("LASO dataset $DATA")
 [ -d "$LASO_REPO" ]   || MISSING+=("LASO repo $LASO_REPO")
 [ -f "$LASO_CKPT" ]   || MISSING+=("LASO ckpt $LASO_CKPT")
@@ -54,10 +69,12 @@ for f in "${PAIRS_V1[@]}" "${PAIRS_V3[@]}"; do
   [ -f "$f" ] || MISSING+=("corpus $f  (run step 1: rebuild the corpora)")
 done
 if [ ${#MISSING[@]} -gt 0 ]; then
-  echo "ABORT: missing inputs. Nothing was run." >&2
+  echo "ABORT: ${#MISSING[@]} problem(s). Nothing was run." >&2
   printf '  !! %s\n' "${MISSING[@]}" >&2
+  if [ -n "$GPU_ISSUE" ]; then echo >&2; gpu_advice >&2; fi
   exit 1
 fi
+[ -n "${CNEG_SKIP_GPU_CHECK:-}" ] || echo "GPU ok: $(nvidia-smi -L | head -1)"
 
 # conda is not on PATH in a non-interactive shell until this is sourced.
 CONDA_BASE="$(conda info --base)"
@@ -81,6 +98,7 @@ t0=$SECONDS
 dump_laso () {  # dump_laso <name> <pairs...>
   local name="$1"; shift
   conda activate "$LASO_ENV"
+  require_torch_cuda "$LASO_ENV"
   for pairs in "$@"; do
     echo "=== [$LASO_ENV] $name <- $(basename "$pairs") ==="
     python3 "$REPO/src/dump/dump_heatmaps_laso.py" \
@@ -93,6 +111,7 @@ dump_laso () {  # dump_laso <name> <pairs...>
 dump_geal () {  # dump_geal <name> <ckpt> <pairs...>
   local name="$1" ckpt="$2"; shift 2
   conda activate "$GEAL_ENV"
+  require_torch_cuda "$GEAL_ENV"
   for pairs in "$@"; do
     echo "=== [$GEAL_ENV] $name <- $(basename "$pairs") ==="
     python3 "$REPO/src/dump/dump_heatmaps_geal.py" \

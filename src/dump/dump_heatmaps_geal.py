@@ -46,6 +46,7 @@ import csv
 import json
 import pickle
 import sys
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -106,6 +107,12 @@ def main():
     ap.add_argument("--split", default="test")
     ap.add_argument("--check-tokens", action="store_true")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--seed", type=int, default=0,
+                    help="seeds torch/numpy/cuda before the model is built")
+    ap.add_argument("--allow-missing-keys", action="store_true",
+                    help="dump even if the checkpoint does not cover every "
+                         "parameter. Those weights stay RANDOM; only for "
+                         "reproducing an old run, never for reported numbers.")
     args = ap.parse_args()
 
     sys.path.insert(0, str(args.repo))
@@ -129,17 +136,60 @@ def main():
     from model.branch_3d import Branch3D
     from dataset.data_utils import VIEWPOINTS
 
+    # GEAL's per-point output is STOCHASTIC. pointnet2_utils.py:75 draws the
+    # farthest-point-sampling start index with torch.randint, so every forward
+    # pass downsamples a different subset. That is standard PointNet++
+    # behaviour, not a checkpoint fault (missing=0 is confirmed), but it made
+    # two dumps of the same corpus differ on 100% of rows with |d_aff| up to
+    # 0.58. The aggregate is stable -- `contain` A-vs-C came out dz -0.67 and
+    # -0.69 against -0.66 -- so the statistics survive; the per-point arrays do
+    # not. Seeding below makes them reproducible; see --seed and score().
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    torch.cuda.manual_seed_all(args.seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+    # forward() reads text[0]. If VIEWPOINTS were a set its iteration order
+    # would vary with PYTHONHASHSEED, so viewpoint 0 -- and the prefix -- would
+    # change between processes.
+    if isinstance(VIEWPOINTS, (set, frozenset)):
+        raise SystemExit(
+            "!! VIEWPOINTS is a set: iteration order varies per process, so "
+            "viewpoint 0 is not stable. Sort it before use.")
+
     print(f"[cfg] n_groups={cfg['n_groups']} encoder={cfg['text_encoder_type']}")
     model = Branch3D(cfg)
     sd = torch.load(args.ckpt, map_location="cpu")
     sd = sd.get("model", sd)
     miss, unexp = model.load_state_dict(sd, strict=False)
     if miss:
-        print(f"[ckpt] !! {len(miss)} MISSING keys: {miss[:3]}")
-        print("[ckpt] !! architecture does not match the checkpoint -- stop.")
+        # This used to print "stop." and then carry on. strict=False leaves
+        # every missing key at its fresh random initialisation, so the model
+        # was part checkpoint and part noise -- a DIFFERENT draw in every
+        # process. That is how three GEAL arms drifted on 100% of rows with
+        # |d_aff| up to 0.58 while ground truth stayed bit-identical.
+        print(f"[ckpt] !! {len(miss)} MISSING keys, e.g. {miss[:5]}", file=sys.stderr)
+        if args.allow_missing_keys:
+            print("[ckpt] !! --allow-missing-keys set; weights are PART RANDOM.",
+                  file=sys.stderr)
+        else:
+            raise SystemExit(
+                "[ckpt] !! architecture does not match the checkpoint.\n"
+                "[ckpt] !! strict=False would leave those weights RANDOM, and a\n"
+                "[ckpt] !! different random draw in every process. Refusing to\n"
+                "[ckpt] !! dump. Pass --allow-missing-keys only to reproduce an\n"
+                "[ckpt] !! old run, and never for numbers you intend to report.")
     else:
         print(f"[ckpt] loaded cleanly ({len(unexp)} unused keys in checkpoint)")
     model = model.cuda().eval()
+
+    still_training = [n for n, m in model.named_modules() if m.training]
+    if still_training:
+        raise SystemExit(
+            f"!! {len(still_training)} module(s) still in training mode after "
+            f".eval(), e.g. {still_training[:3]} -- dropout/batchnorm would "
+            "make every forward pass a different sample.")
 
     with open(args.data / f"anno_{args.split}.pkl", "rb") as fh:
         anno = pickle.load(fh)
@@ -154,7 +204,22 @@ def main():
     print(f"[data] {len(anno)} annotations, {len(masks)} shapes\n")
 
     @torch.no_grad()
-    def score(pts: np.ndarray, obj_cls: str, text: str) -> np.ndarray:
+    def score(pts: np.ndarray, obj_cls: str, text: str,
+              pair_seed: int) -> np.ndarray:
+        # Re-seed per CALL, from the pair's stem, for two reasons.
+        #
+        # 1. Reproducibility that does not depend on iteration order. A single
+        #    seed at startup only reproduces a run that performs exactly the
+        #    same sequence of forward passes; dumping a subset, or reordering
+        #    the pairs file, would shift the RNG stream and change every
+        #    subsequent pair.
+        #
+        # 2. Both halves of a pair get the SAME farthest-point-sampling draw,
+        #    so they see an identical downsampled point set. Without this,
+        #    delta_F mixed the text manipulation with FPS noise -- the two
+        #    halves were literally measured on different subsets of the cloud.
+        torch.manual_seed(pair_seed)
+        torch.cuda.manual_seed_all(pair_seed)
         # collate shape: 12 viewpoint-tuples, each with B=1 string
         question = [(f"This is a depth map of a {obj_cls} viewed {vp}. {text}",)
                     for vp in VIEWPOINTS]
@@ -183,14 +248,16 @@ def main():
             continue
         obj_cls = cls_of[sid]
 
-        p_aff = score(pts, obj_cls, row["q_aff"])
-        p_neg = score(pts, obj_cls, row["q_neg"])
-        lo, hi = sigmoid_check(p_aff, "p_aff")
-        sigmoid_check(p_neg, "p_neg")
-
         ptype = row.get("pair_type", "A")
         qidx = row.get("question_idx", "0")
         stem = (f"{sid}__{row['affordance']}-{fbd}-{ptype}-q{qidx}")
+        # zlib.crc32, not hash(): str hashing is randomised per process.
+        pair_seed = (args.seed + zlib.crc32(stem.encode())) % (2 ** 31)
+
+        p_aff = score(pts, obj_cls, row["q_aff"], pair_seed)
+        p_neg = score(pts, obj_cls, row["q_neg"], pair_seed)
+        lo, hi = sigmoid_check(p_aff, "p_aff")
+        sigmoid_check(p_neg, "p_neg")
 
         if args.smoke:
             F_ = gt >= 0.5

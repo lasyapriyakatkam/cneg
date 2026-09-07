@@ -5,6 +5,10 @@
 # This re-runs run_eval.py only. It reads heatmaps that already exist and does
 # NOT run any model, so it is minutes of CPU, not GPU hours.
 #
+# NO GPU REQUIRED -- run_eval.py are pure numpy/scipy and import no torch.
+# Safe to run on a login node. Only scripts/redump_corpora.sh and
+# scripts/redump_verify.sh need an srun/sbatch allocation.
+#
 #   conda activate cneg_metrics
 #   bash scripts/regenerate_results.sh
 #   python3 scripts/verify_regeneration.py     # before committing
