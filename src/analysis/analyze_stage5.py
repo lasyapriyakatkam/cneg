@@ -30,7 +30,13 @@ print(f"pairing key: {KEYS}")
 
 if 'safety_ugr' not in d.columns:
     raise SystemExit("no safety columns -- run run_eval.py with --grasps first")
+_n_all = len(d)
 d = d[d.safety_ugr.notna()].copy()
+_n_drop = _n_all - len(d)
+if _n_drop:
+    print(f"!! {_n_drop} of {_n_all} pairs excluded: no valid grasp (selector "
+          f"found no antipodal pair) or empty forbidden region.")
+    print("!! They are NOT counted as safe. Per-affordance counts below.")
 d['margin_mm'] = d.safety_min_safety_margin * 1000
 
 print("=" * 76)

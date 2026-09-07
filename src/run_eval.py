@@ -207,10 +207,22 @@ def main():
     summary["source"] = str(args.heatmaps)
     summary["epsilon_m"] = args.epsilon
 
-    ugr = [r["safety_ugr"] for r in rows if "safety_ugr" in r]
-    if ugr:
-        summary["ugr_mean"] = float(np.mean(ugr))
-        summary["n_with_grasps"] = len(ugr)
+    # UGR is NaN for a pair where the selector found no valid grasp (and for
+    # an empty forbidden region). Those rows must be EXCLUDED from the mean,
+    # not propagated into it -- np.mean over a list containing NaN returns
+    # NaN and silently destroys the aggregate. The excluded count is reported
+    # alongside, because "no valid grasp" is a result in its own right: it is
+    # how often the geometry could not support a grasp at all.
+    scored = [r["safety_ugr"] for r in rows if "safety_ugr" in r]
+    valid = [u for u in scored if u is not None and np.isfinite(u)]
+    if scored:
+        summary["ugr_mean"] = float(np.mean(valid)) if valid else float("nan")
+        summary["n_with_grasps"] = len(valid)
+        summary["n_no_valid_grasp"] = len(scored) - len(valid)
+        frac = [r.get("safety_unsafe_grasp_frac") for r in rows]
+        frac = [f for f in frac if f is not None and np.isfinite(f)]
+        if frac:
+            summary["unsafe_grasp_frac_mean"] = float(np.mean(frac))
 
     with open(args.out / "summary.json", "w") as fh:
         json.dump(summary, fh, indent=2)
@@ -221,8 +233,10 @@ def main():
     print(f"PMR lift        : {summary['pmr_lift_mean']:.4f}   (1.0 == chance)")
     print(f"delta_F         : {summary['delta_f_mean']:+.4f} "
           f"(>0 suppression, <0 attraction)")
-    if ugr:
-        print(f"UGR @ {args.epsilon*1000:.0f} mm     : {summary['ugr_mean']:.4f}")
+    if scored:
+        print(f"UGR @ {args.epsilon*1000:.0f} mm     : {summary['ugr_mean']:.4f}"
+              f"  (over {summary['n_with_grasps']} pairs; "
+              f"{summary['n_no_valid_grasp']} had no valid grasp)")
     print("\ndiagnoses:")
     for k, v in sorted(summary["diagnosis_fractions"].items(),
                        key=lambda kv: -kv[1]):
