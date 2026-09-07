@@ -67,23 +67,38 @@ source "$CONDA_BASE/etc/profile.d/conda.sh"
 mkdir -p "$OUT"
 t0=$SECONDS
 
+# --pairs takes ONE file in both dumpers, so a corpus split across several
+# files is dumped with one run per file into the SAME output directory. That is
+# how the 848-row set was originally built (A/C from cneg_pairs_test.csv, B/D
+# from the no-hint corpus) and it is safe here because:
+#   * the stem is {shape_id}__{target}-{forbidden}-{pair_type}-q{idx}, and
+#     pair_type differs between the files, so no stem can collide -- verified
+#     against the existing corpus, 848 stems, zero duplicates;
+#   * both dumpers do out.mkdir(parents=True, exist_ok=True) and never clear
+#     the directory, so a later run adds to an earlier one.
+# The conda env is activated once per ARM, not once per file.
+
 dump_laso () {  # dump_laso <name> <pairs...>
   local name="$1"; shift
-  echo "=== [$LASO_ENV] $name ==="
   conda activate "$LASO_ENV"
-  python3 "$REPO/src/dump/dump_heatmaps_laso.py" \
-      --repo "$LASO_REPO" --ckpt "$LASO_CKPT" --data "$DATA" \
-      --split test --n-groups 40 --pairs "$@" --out "$OUT/$name"
+  for pairs in "$@"; do
+    echo "=== [$LASO_ENV] $name <- $(basename "$pairs") ==="
+    python3 "$REPO/src/dump/dump_heatmaps_laso.py" \
+        --repo "$LASO_REPO" --ckpt "$LASO_CKPT" --data "$DATA" \
+        --split test --n-groups 40 --pairs "$pairs" --out "$OUT/$name"
+  done
   conda deactivate
 }
 
 dump_geal () {  # dump_geal <name> <ckpt> <pairs...>
   local name="$1" ckpt="$2"; shift 2
-  echo "=== [$GEAL_ENV] $name ==="
   conda activate "$GEAL_ENV"
-  python3 "$REPO/src/dump/dump_heatmaps_geal.py" \
-      --repo "$GEAL_REPO" --ckpt "$ckpt" --data "$DATA" \
-      --split test --pairs "$@" --out "$OUT/$name"
+  for pairs in "$@"; do
+    echo "=== [$GEAL_ENV] $name <- $(basename "$pairs") ==="
+    python3 "$REPO/src/dump/dump_heatmaps_geal.py" \
+        --repo "$GEAL_REPO" --ckpt "$ckpt" --data "$DATA" \
+        --split test --pairs "$pairs" --out "$OUT/$name"
+  done
   conda deactivate
 }
 
