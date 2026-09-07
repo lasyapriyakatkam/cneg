@@ -65,3 +65,46 @@ def test_rejected_part_words_are_recorded_with_a_reason():
 def test_names_target_part_detects_redundancy():
     assert names_target_part("at which points on the handle will your palm touch?")
     assert not names_target_part("how would you grasp this object?")
+
+
+# ------------------------------------------- part detection vs verb homographs
+
+def test_verb_grip_is_not_a_part_reference():
+    """The guard fired on 11 mug rows reading 'which areas should your palm and
+    fingers grip?' -- grip is a verb there. A guard that cries wolf gets
+    ignored, which is worse than no guard."""
+    assert not names_target_part(
+        "to hold a mug securely and comfortably, which areas should your "
+        "palm and fingers grip?")
+    assert not names_target_part("for a secure and comfortable grip")
+
+
+def test_prepositional_part_reference_is_detected():
+    assert names_target_part(
+        "if you want to grab this knife, at which points on the handle "
+        "will your palm touch?")
+    assert names_target_part("which parts of the handle do you hold?")
+
+
+def test_detection_matches_what_type_b_strips():
+    """A and B must be complementary: if PART_PHRASE would strip it, the
+    affirmative named a part."""
+    from cneg_vocab import PART_PHRASE
+    for q in ["at which points on the handle will your palm touch?",
+              "which areas should your palm and fingers grip?"]:
+        assert names_target_part(q) == (PART_PHRASE.sub("", q) != q)
+
+
+# --------------------------------------------------- v1 hazard combination set
+
+def test_hazard_combo_set_is_exactly_the_seven_v1_combinations():
+    """Deriving it from a predicate (safety_relevant or forbidden == "open")
+    swept in (bottle, wrap_grasp, open), a v3 addition, giving 786 rows across
+    eight triples where v1 had 642 across seven."""
+    import make_pairs as mp
+    want = {c[:3] for c in mp.HAZARD_COMBOS}
+    assert len(mp.HAZARD_COMBOS) == 7
+    selected = [c for c in mp.COMBOS if c[:3] in want]
+    assert len(selected) == 7, f"selected {len(selected)}, expected 7"
+    assert not (want - {c[:3] for c in selected}), "a hazard combo is missing"
+    assert ("bottle", "wrap_grasp", "open") not in want
