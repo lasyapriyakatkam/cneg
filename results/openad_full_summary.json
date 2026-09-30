@@ -32,5 +32,5 @@
   "ugr_mean": 0.07258064516129033,
   "n_with_grasps": 620,
   "n_no_valid_grasp": 84,
-  "unsafe_grasp_frac_mean": 0.05392473118279569
+  "unsafe_grasp_frac_mean": 0.05408602150537634
 }
