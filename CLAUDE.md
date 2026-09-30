@@ -31,7 +31,11 @@ grasp? Master's thesis, Northeastern (INFO 7945 fall -> INFO 7990 spring).
 - `docs/FINDINGS.md` — index of findings, status, and data paths.
 - `docs/DECISIONS.md` — settled decisions. Do not reopen them.
 - `docs/GOTCHAS.md` — known failure modes. Check before debugging anything.
-- `results/` — authoritative numbers. **If prose and a CSV disagree, the CSV wins;
+- `results/` (this repo) — authoritative for the published result sets; synced from
+  `$CNEG/results_regen/` (post §20 corpus fixes, §21 GEAL seeding).
+  On scratch, `results_v2/` and `$CNEG/results/{geal,geal_v3,geal_unseen_v3,pointrefer,pointrefer_v3}/summary.json`
+  are PRE-§20 — never read them as current. Newer analyses (`selector_sensitivity*`, `graspgen_*`)
+  live only under `$CNEG/results/` and are current. **If prose and a CSV disagree, the CSV wins;
   report the disagreement, do not "fix" the prose silently.**
 
 ## Cluster (AICR, SLURM)
