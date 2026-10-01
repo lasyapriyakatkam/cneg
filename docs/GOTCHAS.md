@@ -58,3 +58,15 @@ Refs: **E** = explainer Part 11, **N** = notes §17–§21, §23.11d.
 - **Measure baselines with an instrument you didn't build.** The project's own sampler gave 9% natural blade contact; GraspGen gave 50%.
 - **Grasp centres sit inside the object** (between the fingers). Test diagnostics on a case with a known answer.
 - **A gate built for one model suppressed another model's results** (PointRefer reproduction check applied to GEAL). A gate should say which inputs it describes.
+
+## Scratch purge (30 Sep 2026)
+- **The purge took the LASO dataset, the LASO checkout, and five working scripts.** Files extracted
+  without `-m` keep their archive dates (LASO's tarball is dated Aug 2024), so they look oldest and go first.
+- **LASO dataset:** archive in `~/datasets/LASO_dataset.tar.gz` (Google Drive `1P4CwQeSALtUOgzhg1ILCiKovE-tcXlSu`).
+  Restore: `tar -xzmf ~/datasets/LASO_dataset.tar.gz -C $CNEG/data/`. Verify: 1,035 shapes in
+  `objects_test.pkl`; 1,160 question cells in `Affordance-Question.csv`; `tip` 0 whole-word / 49 substring.
+- **Backups of surviving scratch data:** `~/cneg_scratch_backup_2026-09-30/` (heatmaps except
+  `ragnet_targetneg`, results, `grasps_graspgen`, working code). Restore each with `tar -xzmf`.
+- **Lost working scripts** (`run_eval.py`, `metrics.py`, `analyze_stage5.py`, `test_metrics.py`,
+  `typeB_review.py`): the repo versions are the newest surviving. The 6 Sep copies in
+  `~/recovered_20260906/` are older.
