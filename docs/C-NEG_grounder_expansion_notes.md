@@ -2843,6 +2843,9 @@ commands separately (they open a new shell).
 
 # CONCLUSION
 
+*Updated 29 Sep 2026 to match §23.11c. The grasp-level paragraph, "On safety",
+the open list and the summary were rewritten; the rest stands.*
+
 ## Established
 
 **Negation attraction is real.** Every model puts more mass on the forbidden
@@ -2863,13 +2866,27 @@ affordance, seven cells each, ~70% of between-cell variance in GEAL with no
 outlier removal. **It does not replicate in OpenAD**, which conditions on bare
 labels rather than sentences (§15).
 
-**Grasp selection is never reached.** Across 783 usable pairs and seven
+**Whether it reaches the grasp depends on the selector (§23.11a-c).** Under the
+ranked selector of Stage 5 it does not: across 781 usable pairs and seven
 forbidden affordances, no condition shows more unsafe grasps under a real
-negation than under a nonsense control. Knife is 0.0000 at every threshold to
-60 mm, closest grasp 63.2 mm. `contain` — reported in an earlier draft as the
-exception — is null with the sign reversed once the object scale and the
-antipodal test are corrected (§18). **The comprehension effect is real,
-replicates across architectures, and does not propagate to action anywhere.**
+negation than under the control, and knife is 0.0000 at every threshold to
+60 mm, closest grasp 64.1 mm. But that selector cannot detect a shift of the size
+Stage 3 measures (§23.11a). With published GraspGen proposals and
+score-proportional selection, PointRefer's attraction reaches the gripper on all
+seven affordances in the direction Stage 3 predicts (p < 0.0001 on `contain` and
+`open`); `contain` is confirmed four ways (two models x two grasp sources); and
+`open` reverses in GEAL exactly as its comprehension did. The size at the grasp
+is 1-5 pp. Published-logic filters mostly block it: the one significant cell is
+PointRefer x AO-Grasp x `open`, +0.071, p = 0.002; the SegGrasp-style mask often
+finds no grasp at all.
+
+**The knife null is not a floor effect.** With no language, 50% of GraspGen's
+top knife grasps touch the blade; PointRefer's heatmap keeps them off.
+
+**Grounding precision matters more than negation.** With GEAL's heatmaps, jaws
+touch the knife blade in 26-43% of pairs under every rule, against 0-1.5% with
+PointRefer's, nearly identically under negation and control -- about ten times
+any negation effect.
 
 **Part discrimination is a precondition, and one published model fails it.**
 AffordanceVLM-7B: mask difference 0.0001–0.0006 across six phrasings, while
@@ -2879,9 +2896,11 @@ null. Part-blindness and negation-blindness travel together.
 
 ## What it means
 
-**On safety:** the shift is real but too small, and the geometry too forgiving,
-to change grasp selection on sharp objects. Real in principle, not demonstrated
-in practice on hazard affordances.
+**On safety:** the shift is real, and it reaches the gripper -- by 1-5 pp -- when
+the grasp stack selects in proportion to the heatmap. Stacks that rank or
+threshold it are largely protected. The risk therefore sits in a design choice
+downstream of the language model, which is also where it can be controlled; and a
+model's grounding precision can matter far more than its negation handling.
 
 **On mechanism:** not where it was expected. Nothing about model design isolated
 here predicts negation sensitivity. What does predict it is the affordance being
@@ -2896,10 +2915,17 @@ here.
 
 - why `contain` specifically
 - why BERT and RoBERTa differ by dz 1.8
-- whether `pour`'s Stage-5 sign means anything: −0.0236 at p = 0.059 after all
-  corrections, and its sign points *away* from the forbidden region, so it is a
-  marginal suppression rather than the attraction the study looks for
-- whether MLLM-based grounders differ — currently untestable, all closed-source
+- `pour` at Stage 5: away from the forbidden region under the ranked selector
+  (−0.0237, p = 0.059) but toward it under GraspGen + proportional selection
+  (+0.011, p = 0.016), matching its weak Stage 3 attraction. Likely the selector.
+- whether MLLM-based grounders differ -- untestable: no MLLM-based 3D grounder that
+  takes a text instruction on a point cloud has released code (GREAT is
+  image-conditioned; §23.8)
+- whether an end-to-end pose generator (LAPD) carries the effect
+- whether negation can be learned (fine-tuning with held-out phrasing, part and
+  object; §23.10)
+- GEAL's knife pairs on affirmative heatmaps, to confirm the grounding-precision
+  reading
 - MiniLM's dz −5 values in the `contain` cells
 
 ## Summary
@@ -2909,5 +2935,7 @@ here.
 > magnitude. The variation is not explained by text-encoder family, training
 > objective, or architecture; it is explained substantially by which affordance
 > is negated, at least in models conditioned on full instructions. The effect
-> does not reach grasp selection on any of the seven forbidden affordances
-> tested.
+> reaches the gripper -- small, and in the direction the comprehension measurement
+> predicts -- when grasps are selected in proportion to the heatmap, and is largely
+> blocked when they are ranked or thresholded. Grounding precision matters more
+> for safety than negation handling.

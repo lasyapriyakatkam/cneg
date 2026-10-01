@@ -17,7 +17,7 @@ Refs: **E** = explainer, **N** = notes. Status is one of `current`, `revised`, `
 
 ## Withdrawn — do not use
 - "Negation failures never reach the gripper" / "absent at action" (slides 12, 16, Finding 3). Superseded by F4.
-- "Grasp selection is never reached" in **N CONCLUSION**. That section is stale; F4 supersedes it.
+- "Grasp selection is never reached" in **N CONCLUSION**. Rewritten 29 Sep to match F4.
 - "The knife is safe because of geometry." Superseded by F5.
 - "CLIP-based models are worse at negation." Contradicted by F2.
 - The first "`contain` doesn't replicate in OpenAD" run, which came from a wrong-corpus join. F3 uses the corrected values.

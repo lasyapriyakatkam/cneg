@@ -27,7 +27,7 @@ grasp? Master's thesis, Northeastern (INFO 7945 fall -> INFO 7990 spring).
 ## Where the truth lives
 - `docs/C-NEG_everything_explained.md` — explainer. **Part 12 is the current claim set.**
 - `docs/C-NEG_grounder_expansion_notes.md` — working log. **§23.11c/§23.12 are current.**
-  Its final CONCLUSION section predates §23.11c and is STALE on grasp-level results.
+  Its final CONCLUSION section was rewritten on 29 Sep to match §23.11c.
 - `docs/FINDINGS.md` — index of findings, status, and data paths.
 - `docs/DECISIONS.md` — settled decisions. Do not reopen them.
 - `docs/GOTCHAS.md` — known failure modes. Check before debugging anything.
