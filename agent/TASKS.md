@@ -14,7 +14,7 @@ The agent takes the top unchecked `[agent-ok]` task. Source: notes §23.12, §23
   - Write the CSV only; no interpretation.
 - [ ] [agent-ok] **Persist the probe outputs and geometry checks to `results/`** (E 12.2c). They currently print only to stdout.
 - [ ] [human] **Fix slides 12/16 and Finding 3** ("absent at action" → the F4 wording), slide 8 (survey count 15, MLLM qualifier), and slides 9/10 (two slides labelled "Finding 1").
-- [ ] [human] **Update the notes CONCLUSION to match §23.11c.**
+- [x] [human] **Update the notes CONCLUSION to match §23.11c.** (done 29 Sep)
 
 ## October–November
 - [ ] [human] **Fine-tuning design sign-off:** held-out splits, seeds, cost metric (N §23.10).

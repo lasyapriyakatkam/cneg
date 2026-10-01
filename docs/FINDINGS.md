@@ -24,7 +24,7 @@ Refs: **E** = explainer, **N** = notes. Status is one of `current`, `revised`, `
 
 ## Open
 - Why `contain` specifically; why BERT and RoBERTa differ.
-- `pour`'s Stage-5 sign (−0.0236, p 0.059), which points away from the forbidden region.
+- `pour` at Stage 5: away from the forbidden region under the ranked selector (−0.0237, p 0.059), toward it under GraspGen + proportional (+0.011, p 0.016). Likely the selector (N CONCLUSION).
 - MiniLM's dz −5 values in the `contain` cells.
 - Whether MLLM-based grounders differ; all are closed-source so far.
 - LAPD (end-to-end), which has not run yet.
