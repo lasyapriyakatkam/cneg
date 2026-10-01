@@ -70,3 +70,7 @@ Refs: **E** = explainer Part 11, **N** = notes §17–§21, §23.11d.
 - **Lost working scripts** (`run_eval.py`, `metrics.py`, `analyze_stage5.py`, `test_metrics.py`,
   `typeB_review.py`): the repo versions are the newest surviving. The 6 Sep copies in
   `~/recovered_20260906/` are older.
+- **Two v3 corpora existed.** The 5 Sep scratch copy predates the §20 punctuation fix
+  (342 malformed `q_neg`, e.g. "the knife., but not the blade?") and lacks `names_target_part`.
+  `benchmark/cneg_pairs_test_v3.csv` is authoritative; `pointrefer_v3` and `geal_v3` heatmaps were
+  verified 342/342 against it. The stale scratch copies were renamed `*.PRE_S20_DO_NOT_USE.csv`.
