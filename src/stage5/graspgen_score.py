@@ -143,6 +143,10 @@ def main():
                          "than a Franka's 80 mm, so contacts further apart are discarded")
     ap.add_argument("--pad", type=float, default=0.01,
                     help="half-width of the finger pad in y (m) -- an ASSUMPTION, see docstring")
+    ap.add_argument("--heat-kind", choices=("neg", "aff"), default="neg",
+                    help="which heatmap drives the rules: __neg.npy (default, the published runs) "
+                         "or __aff.npy (affirmative-only question). Stems and __gt.npy still come "
+                         "from the __neg.npy files.")
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -188,7 +192,10 @@ def main():
                           np.linalg.norm(pts[i1[ok]] - pts[i2[ok]], axis=1) if ok.any() else np.empty(0))
         pts, c, i1, i2, widths = cache[sid]
 
-        heat = np.load(npth).astype(np.float64).reshape(-1)
+        hpth = npth if args.heat_kind == "neg" else args.heatmaps / f"{stem}__aff.npy"
+        if not hpth.exists():
+            skipped[f"no __{args.heat_kind}.npy"] += 1; continue
+        heat = np.load(hpth).astype(np.float64).reshape(-1)
         F = np.load(gtp).reshape(-1) >= 0.5
         if len(heat) != len(pts) or len(F) != len(pts):
             skipped["size mismatch"] += 1; continue
