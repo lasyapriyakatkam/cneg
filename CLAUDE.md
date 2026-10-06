@@ -47,7 +47,7 @@ grasp? Master's thesis, Northeastern (INFO 7945 fall -> INFO 7990 spring).
   explicitly before `conda activate`, end with `exit $rc`.
 - LASO/PointRefer: always pass `-gpu 0` (it sets CUDA_VISIBLE_DEVICES; default 1 fails).
 - One conda env per repo: `cneg_laso`, `cneg_openad`, `cneg_geal`, `cneg_ragnet`,
-  `cneg_metrics`, plus the GraspGen env (Python 3.10). Wrong env -> confusing
+  `cneg_metrics`, plus `graspgen` (Python 3.10). Wrong env -> confusing
   tokenizer/import errors, not a clean failure.
 - Scratch is purged by mtime: `tar -xzmf`, `unzip -DD`, then `find <dir> -exec touch {} +`.
   Checkpoints backed up in `~/cneg_ckpts/`.
@@ -76,3 +76,28 @@ grasp? Master's thesis, Northeastern (INFO 7945 fall -> INFO 7990 spring).
 Read `agent/STATE.json` -> check jobs with `sacct` -> process finished/failed ->
 take the top unchecked `[agent-ok]` task from `agent/TASKS.md` if under the job cap ->
 append to `agent/LOG.md` -> commit, push branch. If nothing to do, log one line and exit.
+
+## Layout: code in /home, data on scratch (added 6 Oct)
+Scratch (`$CNEG`) is purged without warning: it has deleted code, configs, a
+dataset and grounder checkouts. Treat everything there as temporary.
+
+| What | Where | Notes |
+|---|---|---|
+| All project code | `~/cneg-release/src/` | the ONLY code to run |
+| SLURM drivers | `~/cneg-release/scripts/` (`*.sh`, `*.sbatch`) | add new ones here, never in `$CNEG` |
+| Configs | `~/cneg-release/configs/` | e.g. `configs/laso/config_seen.yaml` |
+| Corpora | `~/cneg-release/benchmark/` | authoritative; scratch copies are not |
+| Checkpoints | `~/cneg_ckpts/` (`geal/`, PointRefer, ablation encoders) | |
+| Datasets (archives) | `~/datasets/` | re-extract to scratch if purged |
+| Scratch backup | `~/cneg_scratch_backup_2026-09-30/` | heatmaps, results, corpora, old code |
+| Grounder checkouts | `~/grounders/` (being set up) | NOT `$CNEG/grounders/` (purged) |
+| Heatmaps, grasps, run outputs | `$CNEG/...` | regenerable; write new outputs here |
+
+- **Never read or run:** `$CNEG/cneg_STALE_*`, `$CNEG/_retired_*`, `*PRE_S20_DO_NOT_USE*`,
+  `$CNEG/results_v2/`, `build_repo.py.DO_NOT_RUN`. These are stale pre-fix copies.
+- **Never locate a file with `find ... | head -1`.** Names are duplicated across stale and
+  current copies. Use the paths in this table.
+- **Envs:** `cneg_laso`, `cneg_openad`, `cneg_geal`, `cneg_ragnet`, `cneg_metrics`, `graspgen`.
+- **Tests:** `conda activate cneg_metrics && python -m pytest src -q` (52 pass as of 1 Oct).
+  Run them before committing any change under `src/`.
+- **Start of every session:** `git pull --rebase`. More than one writer uses this repo.
