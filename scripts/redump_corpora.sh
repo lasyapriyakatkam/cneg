@@ -37,11 +37,11 @@ OUT="$CNEG/heatmaps_new"
 DATA="$CNEG/data/LASO_dataset"
 
 # --- repos, checkpoints, envs -------------------------------------------------
-LASO_REPO="$CNEG/grounders/LASO"
+LASO_REPO="$HOME/grounders/LASO"
 LASO_CKPT="${LASO_CKPT:-$HOME/cneg_ckpts/best_model-cneg_seen_ng40_at_8.24_3.6.37.pt}"
 LASO_ENV="cneg_laso"
 
-GEAL_REPO="$CNEG/grounders/geal"
+GEAL_REPO="$HOME/grounders/geal"
 GEAL_CKPT_SEEN="$GEAL_REPO/ckpt/laso_seen.pt"
 GEAL_CKPT_UNSEEN="$GEAL_REPO/ckpt/laso_unseen.pt"
 GEAL_ENV="cneg_geal"

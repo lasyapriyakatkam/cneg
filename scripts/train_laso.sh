@@ -15,7 +15,7 @@ source "$(conda info --base)/etc/profile.d/conda.sh"   # ADDED: GOTCHAS, conda i
 conda activate cneg_laso
 export HF_HOME="/scratch/katkam_l_neu/.cache/huggingface"
 
-cd /scratch/katkam_l_neu/cneg/grounders/LASO
+cd $HOME/grounders/LASO
 
 python3 -u train.py \
   -v cneg_seen_ng40 \

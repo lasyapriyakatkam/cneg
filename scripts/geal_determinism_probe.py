@@ -9,8 +9,8 @@ Run this in the cneg_geal env, on a GPU node, TWICE with the same --save path:
 
     srun --gres=gpu:1 --time=0:30:00 --pty bash
     conda activate cneg_geal
-    python3 scripts/geal_determinism_probe.py --repo $CNEG/grounders/geal \
-        --ckpt $CNEG/grounders/geal/ckpt/laso_seen.pt \
+    python3 scripts/geal_determinism_probe.py --repo $HOME/grounders/geal \
+        --ckpt $HOME/grounders/geal/ckpt/laso_seen.pt \
         --data $CNEG/data/LASO_dataset \
         --pairs benchmark/cneg_pairs_test_v3.csv --save /tmp/geal_probe.npz
     # then, in a SEPARATE process:

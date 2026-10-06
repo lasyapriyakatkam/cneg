@@ -7,7 +7,7 @@ node -- GPU checks need a GPU):
     srun --partition=rtx-devel --gpus=1 --time=00:20:00 --pty bash
     module load miniforge3 cuda
     conda activate cneg_geal
-    python3 preflight.py --repo /scratch/$USER/cneg/grounders/geal
+    python3 preflight.py --repo $HOME/grounders/geal
 
 Reports, in order of how likely each is to waste your afternoon:
   1. torch / CUDA / GPU sanity

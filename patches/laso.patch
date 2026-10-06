@@ -1,0 +1,26 @@
+diff --git a/data_utils/shapenetpart.py b/data_utils/shapenetpart.py
+index 831c9f9..0996528 100644
+--- a/data_utils/shapenetpart.py
++++ b/data_utils/shapenetpart.py
+@@ -22,7 +22,7 @@ class AffordQ(Dataset):
+                  split='train',
+                  **kwargs
+                  ):
+-        data_root='../../3d_affordance/LASO_dataset'
++        data_root=os.environ.get('LASO_DATA', '/scratch/katkam_l_neu/cneg/data/LASO_dataset')
+ 
+         self.split = split
+         #
+diff --git a/eval_lyc.py b/eval_lyc.py
+index 5c835e9..224bef9 100644
+--- a/eval_lyc.py
++++ b/eval_lyc.py
+@@ -154,7 +154,7 @@ def print_metrics_in_table(category_metrics, affordance_metrics, overall_metrics
+                    'move', 'display', 'push', 'pull', 'listen', 'wear', 'press', 'cut', 'stab']
+ 
+     # Set the precision for floating point numbers in pandas
+-    pd.set_option('precision', 3)
++    pd.set_option('display.precision', 3)
+ 
+     # Convert the metrics dictionaries into DataFrames
+     category_df = pd.DataFrame(category_metrics)
