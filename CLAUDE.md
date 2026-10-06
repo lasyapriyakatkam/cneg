@@ -73,7 +73,7 @@ grasp? Master's thesis, Northeastern (INFO 7945 fall -> INFO 7990 spring).
 10. Work only on `agent/*` branches. Never push to `main`.
 
 ## Each run
-Read `agent/STATE.json` -> check jobs with `sacct` -> process finished/failed ->
+Read `~/cneg_agent/STATE.json` (outside git) -> check jobs with `sacct` -> process finished/failed ->
 take the top unchecked `[agent-ok]` task from `agent/TASKS.md` if under the job cap ->
 append to `agent/LOG.md` -> commit, push branch. If nothing to do, log one line and exit.
 
