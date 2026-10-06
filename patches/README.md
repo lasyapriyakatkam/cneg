@@ -7,3 +7,4 @@
 Rebuild: `git clone <url> && git -C <repo> checkout <commit> && git -C <repo> apply ~/cneg-release/patches/<patch>`, then recreate the links.
 LASO data path: env `LASO_DATA` (default /scratch/katkam_l_neu/cneg/data/LASO_dataset; archive in ~/datasets/).
 OpenAD: not yet moved; still at $CNEG/grounders/openad.
+Verified 6 Oct 2026: fresh LASO checkout + laso.patch reproduces pointrefer_v3 heatmaps bit-identically (5 random pairs, 15 arrays, max|Δ| 0).
