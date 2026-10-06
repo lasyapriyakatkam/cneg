@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -l
 # One unattended agent tick. Called by scrontab; safe to run by hand.
 set -o pipefail
 R=$HOME/cneg-release
@@ -47,7 +47,7 @@ Bash(ls *),Bash(head *),Bash(tail *),Bash(wc *),Bash(cat *),Bash(sha256sum *),\
 Bash(mkdir -p /scratch/katkam_l_neu/cneg/*)"
 
 timeout 45m claude -p "$(cat agent/TICK_PROMPT.md)" \
-  --allowedTools "$ALLOW" --max-turns 30 --output-format json \
+  --allowedTools "$ALLOW" --add-dir "$CNEG" --add-dir "$A" --max-turns 30 --output-format json \
   > "$A/runs/$TS.json" 2> "$A/runs/$TS.err"
 rc=$?
 

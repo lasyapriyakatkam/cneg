@@ -4,6 +4,9 @@ You are running unattended on the AICR cluster. Nobody is watching this run.
 Do ONE unit of useful work, record it, and stop. Follow CLAUDE.md, especially
 "Hard rules for autonomous runs" and the Layout table.
 
+The wrapper has already run `git pull` and checked out today's `agent/<date>` branch. Do not pull, push or switch branches.
+You have access to the repo, `$CNEG` (scratch) and `~/cneg_agent`.
+
 State lives OUTSIDE git: `~/cneg_agent/STATE.json` (jobs, task status, retries).
 `agent/TASKS.md` in the repo is the human's queue; never edit it. Propose
 checkbox changes in your log entry instead.
