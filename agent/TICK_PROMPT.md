@@ -30,7 +30,7 @@ checkbox changes in your log entry instead.
 ## Before you stop
 - Code changes: run `python -m pytest src -q`. Commit only if all tests pass.
   Commit with a clear message. Do NOT push; the wrapper pushes your branch.
-- Append to `~/cneg_agent/LOG.md` a section `## <ISO timestamp>` with what you
+- Append to the END of `~/cneg_agent/LOG.md` (never insert above older entries) a section `## <YYYY-MM-DDTHH:MM>` with what you
   checked, what you did, job ids submitted, numbers produced (with file paths),
   and any proposals for the human (claims, design changes, task edits).
 - Write STATE.json back.

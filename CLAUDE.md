@@ -41,7 +41,7 @@ grasp? Master's thesis, Northeastern (INFO 7945 fall -> INFO 7990 spring).
 ## Cluster (AICR, SLURM)
 - Paths: `CNEG=/scratch/katkam_l_neu/cneg`, `HF_HOME=/scratch/katkam_l_neu/.cache/huggingface`
 - GPUs: RTX PRO 6000 Blackwell, **sm_120**. Use cu128 builds. Exclude node `a0016`.
-- Partitions: `rtx-batch` (requires a GPU request; CPU-only jobs rejected), `rtx-devel`
+- Partitions: `cpu` (default; CPU-only jobs: analysis, scoring, stats -- e.g. anything in cneg_metrics), `rtx-batch` (GPU jobs only; CPU-only jobs rejected), `rtx-devel`
   (interactive, 4 h). B200 partitions are sm_100 — nothing here is built for them.
 - Batch scripts: `module purge; module load miniforge3 cuda`, source `conda.sh`
   explicitly before `conda activate`, end with `exit $rc`.
