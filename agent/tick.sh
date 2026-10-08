@@ -1,17 +1,33 @@
 #!/bin/bash -l
-# One unattended agent tick. Called by scrontab; safe to run by hand.
+# One unattended agent tick. Triggered by: a finished SLURM job (dependency),
+# a "continue" request from the previous tick, or the twice-daily scrontab net.
 set -o pipefail
 R=$HOME/cneg-release
 A=$HOME/cneg_agent                      # state + logs, outside git, outside scratch
+SB=$R/agent/tick_job.sbatch
+MAX_SELF=12                             # max self-scheduled ticks per day (runaway guard)
 mkdir -p "$A/runs"
 TS=$(date +%Y-%m-%dT%H:%M:%S)
 note() { echo "## $TS [tick.sh] $*" >> "$A/LOG.md"; echo "$*"; }
 
-# --- one tick at a time (mkdir is atomic; clear locks older than 3 h) ----------
+# --- self-scheduling with a daily cap ------------------------------------------
+CAPF=$A/selfsched_$(date +%F)
+queue_tick() {  # queue_tick <name> <sbatch args...>
+  local n; n=$(cat "$CAPF" 2>/dev/null || echo 0)
+  if [ "$n" -ge "$MAX_SELF" ]; then note "cap: $MAX_SELF self-scheduled ticks today; not queuing $1"; return 1; fi
+  if sbatch -Q --parsable -J "$1" "${@:2}" "$SB" >/dev/null; then
+    echo $((n + 1)) > "$CAPF"; note "queued $1 ($*)"
+  else return 1; fi
+}
+
+# --- one tick at a time; a SLURM-triggered tick that finds the lock retries later
 LOCK=$A/.lock
 if ! mkdir "$LOCK" 2>/dev/null; then
   if [ -n "$(find "$LOCK" -maxdepth 0 -mmin +180)" ]; then rmdir "$LOCK"; mkdir "$LOCK" || exit 0
-  else exit 0; fi
+  else
+    [ -n "$SLURM_JOB_ID" ] && queue_tick cneg_tick_retry --begin=now+10minutes
+    exit 0
+  fi
 fi
 trap 'rmdir "$LOCK"' EXIT
 
@@ -21,12 +37,13 @@ export PATH=$HOME/.local/bin:$PATH
 source "$HOME/.claude_token"
 module purge 2>/dev/null; module load miniforge3 2>/dev/null
 source "$(conda info --base)/etc/profile.d/conda.sh" && conda activate cneg_metrics
-[ -f "$A/STATE.json" ] || echo '{"jobs": [], "tasks": {}}' > "$A/STATE.json"
+[ -f "$A/STATE.json" ] || echo '{"jobs": [], "tasks": {}, "next": "idle"}' > "$A/STATE.json"
+jq_() { python3 -c "import json,sys;s=json.load(open('$A/STATE.json'));print(eval(sys.argv[1]))" "$1"; }
 
 # --- skip the model call when there is provably nothing to do -------------------
 cd "$R" || { note "repo missing"; exit 1; }
 git checkout -q main && git pull -q --rebase || { note "git pull failed; skipped"; exit 1; }
-NJOBS=$(python3 -c "import json;print(len(json.load(open('$A/STATE.json'))['jobs']))")
+NJOBS=$(jq_ "len(s['jobs'])")
 NTASK=$(grep -c '^- \[ \] \[agent-ok\]' agent/TASKS.md)
 if [ "$NJOBS" -eq 0 ] && [ "$NTASK" -eq 0 ]; then note "idle: no jobs, no agent-ok tasks"; exit 0; fi
 
@@ -64,4 +81,14 @@ else
   git checkout -q main
 fi
 note "claude exit $rc"
+
+# --- schedule the next wake-up -------------------------------------------------
+# 1) one follow-up tick per in-flight job, released when that job ends (any state)
+for id in $(jq_ "' '.join(str(j['id']) for j in s['jobs'])"); do
+  squeue -h -u "$USER" -n "cneg_tick_after_$id" | grep -q . && continue
+  queue_tick "cneg_tick_after_$id" --dependency=afterany:"$id" \
+    || queue_tick "cneg_tick_after_$id" --begin=now+1minute   # job already gone from SLURM
+done
+# 2) the agent asked to continue right away (more steps, nothing to wait for)
+[ "$rc" -eq 0 ] && [ "$(jq_ "s.get('next','idle')")" = "now" ] && queue_tick cneg_tick_continue --begin=now+5minutes
 exit $rc

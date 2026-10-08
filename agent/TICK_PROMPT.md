@@ -33,6 +33,10 @@ checkbox changes in your log entry instead.
 - Append to the END of `~/cneg_agent/LOG.md` (never insert above older entries) a section `## <YYYY-MM-DDTHH:MM>` with what you
   checked, what you did, job ids submitted, numbers produced (with file paths),
   and any proposals for the human (claims, design changes, task edits).
+- Set `"next"` in STATE.json before you stop: `"now"` if more steps remain that need no
+  job to finish (another tick starts in 5 minutes); `"after_jobs"` if waiting on submitted
+  jobs (a tick starts automatically when each ends); `"idle"` if blocked, waiting on the
+  human, or nothing to do. Never set `"now"` twice in a row for the same step without progress.
 - Write STATE.json back.
 
 ## Never
