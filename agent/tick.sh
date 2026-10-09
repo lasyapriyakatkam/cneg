@@ -42,7 +42,7 @@ jq_() { python3 -c "import json,sys;s=json.load(open('$A/STATE.json'));print(eva
 
 # --- skip the model call when there is provably nothing to do -------------------
 cd "$R" || { note "repo missing"; exit 1; }
-git checkout -q main && git pull -q --rebase || { note "git pull failed; skipped"; exit 1; }
+if ! out=$( { git checkout -q main && git pull -q --rebase; } 2>&1 ); then note "git pull failed; skipped: $(echo $out | head -c 300)"; exit 1; fi
 NJOBS=$(jq_ "len(s['jobs'])")
 NTASK=$(grep -c '^- \[ \] \[agent-ok\]' agent/TASKS.md)
 if [ "$NJOBS" -eq 0 ] && [ "$NTASK" -eq 0 ]; then note "idle: no jobs, no agent-ok tasks"; exit 0; fi
@@ -63,7 +63,9 @@ Bash(python -m pytest *),Bash(python src/*),Bash(python3 src/*),\
 Bash(ls *),Bash(head *),Bash(tail *),Bash(wc *),Bash(cat *),Bash(sha256sum *),\
 Bash(mkdir -p /scratch/katkam_l_neu/cneg/*)"
 
-timeout 45m claude -p "$(cat agent/TICK_PROMPT.md)" \
+timeout 45m claude -p "Current time: $TS (use it in log headers). Branch: $BR.
+
+$(cat agent/TICK_PROMPT.md)" \
   --allowedTools "$ALLOW" --add-dir "$CNEG" --add-dir "$A" --max-turns 30 --output-format json \
   > "$A/runs/$TS.json" 2> "$A/runs/$TS.err"
 rc=$?

@@ -11,6 +11,15 @@ State lives OUTSIDE git: `~/cneg_agent/STATE.json` (jobs, task status, retries).
 `agent/TASKS.md` in the repo is the human's queue; never edit it. Propose
 checkbox changes in your log entry instead.
 
+## Environment and blocks
+- The wrapper has already activated `cneg_metrics` and set `CNEG`. Never run `source`,
+  `conda activate` or `module`.
+- Put any analysis or comparison script in `src/analysis/`, commit it, and run it as
+  `python src/analysis/<name>.py`. Never write or run scripts in `~/cneg_agent` or `/tmp`.
+- If the same step is blocked on two ticks in a row, set that task to `blocked` in
+  STATE.json, set `next` to `idle` (or move on to the next `[agent-ok]` task), and say
+  in the log exactly what you need from the human.
+
 ## Steps
 1. Read `~/cneg_agent/STATE.json`. For each job in `jobs`, run
    `sacct -j <id> -X -n -o JobID,State,Elapsed,ExitCode`.
