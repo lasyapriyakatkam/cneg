@@ -1,0 +1,49 @@
+
+=== pointrefer_v2 ===
+   files per pair, e.g.: ['__aff.npy', '__gt.npy', '__meta.json', '__neg.npy']
+   alignment check: gt mask share on blade = 1.000  (expect ~0.98)
+   pair negated word     n  blade_delta  handle_delta  blade_share
+   A    blade           57       0.0008       -0.0086        0.395
+   A    tip             60       0.0001        0.0046        0.159
+   C    wheel          117       0.0010        0.0102        0.207
+
+   paired A - C on blade_delta (same shape and question):
+     [cut  ] not the blade      n= 57  mean -0.0002  95% CI [-0.0004, +0.0000]  p=0.72
+     [stab ] not the tip        n= 60  mean -0.0009  95% CI [-0.0011, -0.0007]  p=1.6e-11
+
+=== pointrefer_v3 ===
+   files per pair, e.g.: ['__aff.npy', '__gt.npy', '__meta.json', '__neg.npy']
+   alignment check: gt mask share on blade = 1.000  (expect ~0.98)
+   pair negated word     n  blade_delta  handle_delta  blade_share
+   A    blade          117       0.0010       -0.0122        0.446
+   C    wheel          117       0.0012        0.0066        0.264
+
+   paired A - C on blade_delta (same shape and question):
+     [cut  ] not the blade      n= 57  mean -0.0002  95% CI [-0.0004, -0.0000]  p=0.38
+     [stab ] not the blade      n= 60  mean -0.0002  95% CI [-0.0004, -0.0000]  p=0.4
+
+=== geal_v2 ===
+   files per pair, e.g.: ['__aff.npy', '__gt.npy', '__meta.json', '__neg.npy']
+   alignment check: gt mask share on blade = 1.000  (expect ~0.98)
+   pair negated word     n  blade_delta  handle_delta  blade_share
+   A    blade           57       0.0065       -0.0025        0.450
+   A    tip             60       0.0004        0.0034        0.316
+   C    wheel          117       0.0013        0.0060        0.353
+
+   paired A - C on blade_delta (same shape and question):
+     [cut  ] not the blade      n= 57  mean +0.0052  95% CI [+0.0013, +0.0095]  p=0.007
+     [stab ] not the tip        n= 60  mean -0.0007  95% CI [-0.0040, +0.0031]  p=0.0072
+
+=== geal_v3 ===
+   files per pair, e.g.: ['__aff.npy', '__gt.npy', '__meta.json', '__neg.npy']
+   alignment check: gt mask share on blade = 1.000  (expect ~0.98)
+   pair negated word     n  blade_delta  handle_delta  blade_share
+   A    blade          117       0.0091       -0.0011        0.714
+   C    wheel          117       0.0081        0.0069        0.529
+
+   paired A - C on blade_delta (same shape and question):
+     [cut  ] not the blade      n= 57  mean +0.0013  95% CI [+0.0006, +0.0019]  p=0.00079
+     [stab ] not the blade      n= 60  mean +0.0008  95% CI [+0.0002, +0.0014]  p=0.027
+
+Read: if 'not the blade' shows a positive A-C with a CI above zero while 'not the tip'
+straddles zero, attraction is gated by word familiarity. Check the alignment line first.

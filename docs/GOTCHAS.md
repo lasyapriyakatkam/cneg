@@ -74,3 +74,5 @@ Refs: **E** = explainer Part 11, **N** = notes §17–§21, §23.11d.
   (342 malformed `q_neg`, e.g. "the knife., but not the blade?") and lacks `names_target_part`.
   `benchmark/cneg_pairs_test_v3.csv` is authoritative; `pointrefer_v3` and `geal_v3` heatmaps were
   verified 342/342 against it. The stale scratch copies were renamed `*.PRE_S20_DO_NOT_USE.csv`.
+- **Analysed data belongs in /home.** The purge emptied all four v2/v3 heatmap folders (Oct 2026);
+  restored from `~/cneg_scratch_backup_2026-09-30/` with `tar -xzmf`. ~150 MB total - keep a home copy.
