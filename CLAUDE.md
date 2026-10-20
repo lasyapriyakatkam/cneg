@@ -101,3 +101,7 @@ dataset and grounder checkouts. Treat everything there as temporary.
 - **Tests:** `conda activate cneg_metrics && python -m pytest src -q` (52 pass as of 1 Oct).
   Run them before committing any change under `src/`.
 - **Start of every session:** `git pull --rebase`. More than one writer uses this repo.
+
+## Working copies
+- `~/cneg-release` belongs to the agent and may be on an `agent/*` branch. Never switch its branch.
+- Manual work happens in `~/cneg-main`, a `git worktree` on `main`. Two writers never share one checkout.
