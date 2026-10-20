@@ -72,7 +72,7 @@ class KnifeParts:
         self.data = {}
         for sp in ("train", "val", "test"):
             P, L = [], []
-            for f in z.read(f"sem_seg_h5/Knife-3/{sp}_files.txt").decode().split():
+            for f in sorted(z.read(f"sem_seg_h5/Knife-3/{sp}_files.txt").decode().split()):
                 h = h5py.File(io.BytesIO(z.read(f"sem_seg_h5/Knife-3/{os.path.basename(f)}")), "r")
                 P.append(h["data"][:]); L.append(h["label_seg"][:])
             self.data[sp] = (np.concatenate(P), np.concatenate(L))

@@ -76,3 +76,7 @@ Refs: **E** = explainer Part 11, **N** = notes §17–§21, §23.11d.
   verified 342/342 against it. The stale scratch copies were renamed `*.PRE_S20_DO_NOT_USE.csv`.
 - **Analysed data belongs in /home.** The purge emptied all four v2/v3 heatmap folders (Oct 2026);
   restored from `~/cneg_scratch_backup_2026-09-30/` with `tar -xzmf`. ~150 MB total - keep a home copy.
+- **PartNet sem_seg h5: sort the file list.** `*_files.txt` lists h5 chunks (1,024 shapes each) in
+  non-sorted order; concatenating as listed misplaces whole blocks, so h5 index != split-list index.
+  Only categories with >1,024 shapes per split are affected (Chair, Table, ...). Fixed with `sorted()`
+  in all three scripts/partnet tools; knife/mug/bottle/scissors results were never affected.

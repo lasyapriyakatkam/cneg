@@ -128,7 +128,7 @@ def main():
                     if f"{base}/{sp}_files.txt" not in names:
                         continue
                     P, Lb = [], []
-                    for f in z.read(f"{base}/{sp}_files.txt").decode().split():
+                    for f in sorted(z.read(f"{base}/{sp}_files.txt").decode().split()):
                         h = h5py.File(io.BytesIO(z.read(f"{base}/{os.path.basename(f)}")), "r")
                         P.append(h["data"][:]); Lb.append(h["label_seg"][:])
                     data[sp] = (np.concatenate(P), np.concatenate(Lb))

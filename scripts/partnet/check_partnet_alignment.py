@@ -54,7 +54,7 @@ def laso_points(path):
 def h5_split(z, cat, level, split):
     import h5py
     base = f"sem_seg_h5/{cat}-{level}"
-    files = z.read(f"{base}/{split}_files.txt").decode().split()
+    files = sorted(z.read(f"{base}/{split}_files.txt").decode().split())
     pts, labs = [], []
     for f in files:
         h = h5py.File(io.BytesIO(z.read(f"{base}/{os.path.basename(f)}")), "r")
