@@ -21,3 +21,4 @@ __pycache__/
 .DS_Store
 .ipynb_checkpoints/
 scripts/literature/*.csv
+scripts/partnet/*.csv
