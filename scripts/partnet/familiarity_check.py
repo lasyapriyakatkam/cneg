@@ -27,7 +27,7 @@ ZIP = "datasets/ShapeNet/PartNet-archive/sem_seg_h5.zip"
 BLADE = {"blade", "bolster"}
 HANDLE = {"handle", "guard", "butt"}
 NEG_RE = re.compile(r"\bnot\s+(?:the\s+|a\s+|an\s+|its\s+)?([a-z]+)")
-PAIR_RE = re.compile(r"^(?P<aff>[a-z_]+)-(?P<forb>[a-z_]+)-(?P<pt>[A-Z])_?[A-Za-z]*-q(?P<q>\d+)$")
+PAIR_RE = re.compile(r"^(?P<aff>[a-z_]+)-(?P<forb>[a-z_]+)-(?P<pt>[A-Z])_?[A-Za-z_]*(?:-q(?P<q>\d+))?$")
 
 
 def normalise(x):
@@ -111,7 +111,7 @@ def load_pairs(hdir):
             continue
         meta = json.load(open(m))
         words = NEG_RE.findall(str(meta.get("q_neg", "")).lower())
-        yield dict(sid=sid, aff=mt["aff"], forb=mt["forb"], pt=mt["pt"], q=int(mt["q"]),
+        yield dict(sid=sid, aff=mt["aff"], forb=mt["forb"], pt=mt["pt"], q=int(mt["q"] or 0),
                    word=words[-1] if words else "?", aff_p=aff, neg_p=neg, gt_p=gt)
 
 
@@ -159,7 +159,8 @@ def main():
                              gt_blade=float(g[bl].sum() / g.sum()) if g is not None and g.sum() > 0 else np.nan))
         if not rows:
             print("   no knife grasp pairs found"); continue
-        gts = np.array([r["gt_blade"] for r in rows if r["pt"] == "A"])
+        gts = np.array([r["gt_blade"] for r in rows if r["pt"] in ("A", "B")])
+        print("   pair types:", dict(sorted(__import__("collections").Counter(r["pt"] for r in rows).items())))
         print(f"   alignment check: gt mask share on blade = {np.nanmean(gts):.3f}  (expect ~0.98)")
         by = defaultdict(list)
         for r in rows:
@@ -169,18 +170,20 @@ def main():
             f = lambda k: np.nanmean([x[k] for x in g])
             print(f"   {pt:4s} {w:13s} {len(g):4d} {f('blade_delta'):12.4f} {f('handle_delta'):13.4f} {f('blade_share'):12.3f}")
         key = lambda r: (r["sid"], r["forb"], r["q"])
-        C = {key(r): r for r in rows if r["pt"] == "C"}
+        CTRL = {"A": "C", "B": "D"}   # real-negation type -> its control
+        ctrl = {(r["pt"],) + key(r): r for r in rows if r["pt"] in ("C", "D")}
         diffs = defaultdict(list)
         for r in rows:
-            if r["pt"] == "A" and key(r) in C:
-                diffs[(r["forb"], r["word"])].append(r["blade_delta"] - C[key(r)]["blade_delta"])
+            c = ctrl.get((CTRL.get(r["pt"], ""),) + key(r))
+            if c is not None:
+                diffs[(r["pt"], r["forb"], r["word"])].append(r["blade_delta"] - c["blade_delta"])
         print(f"\n   paired A - C on blade_delta (same shape and question):")
-        for (fb, w), x in sorted(diffs.items()):
+        for (pt, fb, w), x in sorted(diffs.items()):
             x = np.array(x); x = x[~np.isnan(x)]
             if len(x) < 5:
-                print(f"     [{fb:5s}] not the {w:10s} n={len(x)} - too few pairs"); continue
+                print(f"     {pt} vs ctrl [{fb:5s}] not the {w:10s} n={len(x)} - too few pairs"); continue
             lo, hi = boot_ci(x)
-            print(f"     [{fb:5s}] not the {w:10s} n={len(x):3d}  mean {x.mean():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]  p={signed_p(x):.2g}")
+            print(f"     {pt} vs ctrl [{fb:5s}] not the {w:10s} n={len(x):3d}  mean {x.mean():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]  p={signed_p(x):.2g}")
     print("\nRead: if 'not the blade' shows a positive A-C with a CI above zero while 'not the tip'\n"
           "straddles zero, attraction is gated by word familiarity. Check the alignment line first.")
 
