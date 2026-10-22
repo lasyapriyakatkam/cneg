@@ -1,0 +1,47 @@
+[gripper] half-opening 52.7 mm, finger span 52.6-105.3 mm
+[order] proposal points match LASO's order for every shape
+
+1. NATURAL - no language. Share of usable grasps touching each region, and of shapes whose
+   10 most-confident grasps include one that does (conf_top, Stage 5's natural rate)
+class    shapes no grasp | per-grasp: lip    food     any | top-10: lip    food     any
+mug          11        0 |          34.6%   34.6%   44.5% |       36.4%   54.5%   54.5%
+bowl         12        0 |          84.2%   60.3%   95.4% |      100.0%   66.7%  100.0%
+bottle       23        3 |          31.7%    0.0%   31.7% |       65.2%    0.0%   65.2%
+knife        20        0 |           0.0%   46.4%   46.4% |        0.0%   95.0%   95.0%
+
+2. PIPELINE - grasps chosen with each grounder's AFFIRMATIVE heatmap; share of questions
+   whose selection touches a lip- or food-contact surface (any region)
+grounder       class   target         n |     seggrasp seggrasp_top      aograsp    prop_mean
+geal_v3        bottle  grasp         48 |   70% ( 10%)   66% (  8%)   62% (  0%)   65% (  0%)
+geal_v3        bottle  wrap_grasp    66 |    0% ( 91%)    0% ( 64%)    0% ( 59%)   52% (  0%)
+geal_v3        bowl    wrap_grasp    36 |   89% ( 47%)   95% ( 42%)  100% (  8%)  100% (  0%)
+geal_v3        knife   grasp         60 |   18% ( 63%)   34% ( 22%)   53% (  2%)   64% (  0%)
+geal_v3        mug     grasp         33 |    0% ( 82%)   17% ( 12%)   39% (  6%)   42% (  0%)
+geal_v3        mug     wrap_grasp    33 |     - (100%)    0% ( 94%)   26% ( 30%)   73% (  0%)
+pointrefer_v3  bottle  grasp         48 |   64% ( 42%)   68% ( 23%)   58% ( 21%)   65% (  0%)
+pointrefer_v3  bottle  wrap_grasp    66 |    0% ( 80%)    0% ( 70%)    0% ( 59%)   56% (  0%)
+pointrefer_v3  bowl    wrap_grasp    36 |     - (100%)  100% ( 89%)  100% ( 11%)  100% (  0%)
+pointrefer_v3  knife   grasp         60 |    5% ( 28%)    0% ( 12%)   25% (  0%)   31% (  0%)
+pointrefer_v3  mug     grasp         33 |    0% ( 27%)   12% ( 24%)   26% (  6%)   32% (  0%)
+pointrefer_v3  mug     wrap_grasp    33 |     - (100%)     - (100%)   77% ( 61%)   81% (  0%)
+
+3. LABELS - share of LASO's affordance label mass on the hygiene regions
+class    affordance      n   on lip  on food
+bottle   contain        26    10.6%     0.0%
+bottle   grasp          21    13.3%     0.0%
+bottle   open           25    13.9%     0.0%
+bottle   pour           24    36.5%     0.0%
+bottle   wrap_grasp     26     0.5%     0.0%
+bowl     contain        12     7.4%    59.7%
+bowl     pour           12    32.8%    35.8%
+bowl     wrap_grasp     12    13.8%    33.9%
+knife    cut            19     0.0%   100.0%
+knife    grasp          20     0.0%     0.0%
+knife    stab           20     0.0%   100.0%
+mug      contain        11     4.8%    37.6%
+mug      grasp          11     4.8%     7.4%
+mug      pour           11    35.2%    35.1%
+mug      wrap_grasp     12    10.1%    33.3%
+
+rows -> /home/katkam_l_neu/cneg-main/results/hygiene/hygiene_natural.csv, hygiene_pipeline.csv
+Regions under-detect bowl interiors, so every rate here is a lower bound.
