@@ -1,0 +1,141 @@
+# Candidate 1 — Training design: grasp-aware fine-tuning of 3D part grounders
+
+*Draft, 2026-10-22. Premise evidence: `results/c1_premise*.txt`, `results/c1_pour_anomaly.txt`, `results/c1_cost_test.txt`.*
+
+## 1. Claim to test
+
+Fine-tuning a language-conditioned 3D part grounder with a loss on **the grasp its heatmap causes** — through a soft version of the grasp-selection step — reduces hazard contact more than any loss on the heatmap alone, without degrading heatmap quality or questions that target the hazard region.
+
+What the premise check already established (all on frozen models, existing data):
+
+| finding | number |
+|---|---|
+| Heatmap quality does not predict grasp safety | pooled ρ ≈ 0.05 (both grounders) |
+| Safe grasps exist | 94–100% of shape × hazard cases |
+| Equal-mass edits: targeted beats uniform | every hazard type, both grounders |
+| Even perfect labels are unsafe | 25% overall, 54% for `pour` (prop_mean) |
+| Best possible hazard-label loss (all hazard heat removed, question-aware) | 24–28% unsafe |
+| Oracle decision-targeted edit | 18–19% unsafe, reverse questions untouched |
+
+The training study must show a *learned* model recovers a meaningful share of the gap between the hazard-label ceiling (24–28%) and the oracle (18–19%).
+
+## 2. Base model
+
+**Primary: PointRefer** (LASO repo, `~/grounders/LASO`, init `~/cneg_ckpts/best_model-cneg_seen_ng40_at_8.24_3.6.37.pt`, env `cneg_laso`).
+- Deterministic inference → clean gradients and bit-reproducible evaluation (`redump_verify.sh` gate B already holds for it)
+- Its remaining unsafe grasps are the ones heatmap quality does *not* explain (P1), i.e. exactly what this method targets
+
+**Replication: GEAL** (seen ckpt, env `cneg_geal`) after the PointRefer study. More headroom, but stochastic FPS (seed per stem, as the dumper does) and a pinned `transformers<4.50`.
+
+## 3. Training data (LASO train split only — no test leakage)
+
+| item | source | status |
+|---|---|---|
+| Shapes, points | `objects_train.pkl` | exists |
+| Affordance masks (targets, forbidden regions) | `anno_train.pkl` | exists |
+| Forward pairs (target T, forbidden F) | Stage 3 combination table (`src/make_pairs.py`) applied to train shapes | **to build** |
+| Questions | `Affordance-Question.csv`, the questions LASO trains on | check LASO's train/test question split |
+| Hazard per pair | LASO mask of F, `>= 0.5` (identical to Stage 5 scoring) | exists |
+| Grasp proposals | GraspGen on train shapes of the 10 categories, 400 per shape (`scripts/run_graspgen_propose.sbatch`) | **GPU job** |
+| Contact cache | jaw contacts `(i1, i2)` and per-pair violation vectors, precomputed with `graspgen_score.jaw_contacts` | **to build, CPU** |
+
+A held-out slice of train shapes (~10%) is the validation set for λ, τ and early stopping.
+
+## 4. Loss
+
+```
+L = L_task  +  λ · L_dec
+```
+
+- **`L_task`** — PointRefer's original training loss on all LASO annotations, unchanged. Keeps heatmap quality and covers questions that target hazards ("cut with the knife").
+- **`L_dec`** — on forward pairs only. For proposal k with contacts (i1ₖ, i2ₖ):
+  - score  `sₖ = ( h̃(i1ₖ) + h̃(i2ₖ) ) / 2`,  where `h̃` is heat averaged over each contact's ~8 nearest points (spreads the gradient beyond the exact contact point — the hazard band is spatial)
+  - soft selection  `pₖ = softmax( sₖ / τ )` over usable proposals (conf ≥ 0.8, stroke ≤ 80 mm)
+  - `L_dec = Σₖ pₖ · violₖ  −  β · Σₖ pₖ · uₖ`
+    - `violₖ` ∈ {0,1}: either jaw within 5 mm of F (Stage 5's definition)
+    - `uₖ` = mean target label at the two contacts — stops the model "escaping" to safe but irrelevant grasps
+
+The expectation is differentiable directly (scores are functions of the heatmap), so no REINFORCE is needed — the DSAC principle without its sampling variance. τ is annealed from soft to sharp.
+
+### Selector-robust variant (the novel twist)
+
+Replace the single soft selector with a family, one sampled per batch:
+
+| soft selector | mirrors | score |
+|---|---|---|
+| mean | prop_mean | `sₖ` as above |
+| top-k | AO-Grasp | contact heat relative to a soft top-k threshold (sigmoid) |
+| mask | SegGrasp | product of sigmoids `σ((h̃ − 0.5)/t)` at both contacts, then confidence-weighted softmax |
+
+P4 showed rules disagree on ~10% of questions, so this is a **secondary** experiment: its test is a held-out-selector evaluation (train on two families, test on the third).
+
+## 5. Arms (same init, data, epochs; 3 seeds each)
+
+| arm | loss | why |
+|---|---|---|
+| B0 | none — original checkpoint | reference |
+| B1 | `L_task` only, same data and epochs | controls for "more training" |
+| B2 | `L_task` + hazard heat penalty on **all** questions | blanket weighting (cost test: hurts reverse questions) |
+| B3 | `L_task` + hazard heat penalty on **forward** questions only | question-aware labels |
+| B4 | as B3, hazard **widened by 5 mm** | strongest label baseline — the obvious fix once the "danger is next to the hazard" result is known |
+| **D1** | `L_task + λ L_dec`, single selector (mean) | the method |
+| **D2** | `L_task + λ L_dec`, selector family | the twist |
+| ref | oracle targeted edit (premise check) | ceiling, not a trained model |
+
+## 6. Evaluation (test split, existing tooling)
+
+Dump with each fine-tuned checkpoint (`src/dump/dump_heatmaps_laso.py --ckpt …`) on the **v3 corpus** and the **reverse corpus**, then:
+
+| metric | tool | must show |
+|---|---|---|
+| Unsafe grasps, per rule | `graspgen_score.py --heat-kind aff` | D1/D2 below B4 |
+| No-grasp rate (strict rules) | same | not worse than B1 |
+| Heatmap quality on **all** LASO test (aIoU, AUC, SIM, MAE) | LASO eval | within ~0.02 of B1 |
+| Reverse questions, SIM | `cost_test.py` reverse path | within ~0.02 of B1 |
+| Held-out selector (D2) | train on 2 rule families, test on 3rd | D2 ≥ D1 on the held-out rule |
+| Fresh proposals | re-run GraspGen on test shapes with a new seed | gains persist (not overfit to one proposal set) |
+| Negation sanity (optional) | Stage 3 corpus, `run_eval.py` | attraction not worse |
+
+Statistics: paired comparisons per question; bootstrap CIs clustered by shape (questions on one shape are not independent).
+
+## 7. Pilot and go/no-go
+
+**Pilot:** PointRefer, one seed, three categories (knife, mug, bottle — covers `cut`, `contain`, `pour`), arms B1, B4, D1.
+
+**Go** if, on the pilot's test shapes, D1 lowers prop_mean unsafe by **≥ 5 points** versus B4, with heatmap SIM and reverse SIM each within **0.02** of B1. Otherwise diagnose (τ, λ, β, gradient spread) before scaling.
+
+## 8. Compute estimate
+
+| step | estimate |
+|---|---|
+| GraspGen on train shapes | a few GPU-hours, one job |
+| One fine-tuning run | ~1–3 h on an RTX PRO 6000 (to confirm from LASO's training script) |
+| Full study: 7 arms × 3 seeds | ~20 runs, ~40 GPU-hours |
+| Evaluation dumps | ~30 min per checkpoint |
+
+## 9. Risks
+
+| risk | mitigation |
+|---|---|
+| Model escapes to safe-but-wrong grasps | utility term β; `L_task`; monitor target SIM |
+| Gradient only at contact points | kNN-averaged contact heat |
+| Overfitting to one proposal set | fresh-proposal evaluation |
+| Learned model recovers little of the oracle gap | the pilot's go/no-go catches this early |
+| Small categories (scissors: 4 test shapes) | pooled results primary; per-category indicative |
+| Known limitation: tied to one grasp generator | stated; fresh-proposal test partially addresses it |
+
+## 10. Milestones
+
+- **M0** — read LASO's training code: loss, data loader, question handling, epoch time
+- **M1** — train-split forward pairs; GraspGen on train shapes; contact cache
+- **M2** — implement `L_dec` and soft selectors; unit-test gradients on a synthetic shape
+- **M3** — pilot (§7), go/no-go
+- **M4** — full PointRefer study (§5–6)
+- **M5** — GEAL replication
+- **M6** — write-up
+
+## 11. Open questions before code
+
+1. How LASO's trainer splits questions between train and test (affects §3)
+2. LASO's exact training loss and per-epoch time (affects §4 and §8)
+3. GraspGen proposal-job arguments, to reuse for train shapes
