@@ -1,0 +1,38 @@
+351 shape x target x forbidden combinations
+
+A. HOW MUCH OF THE TARGET LABEL SITS ON / NEXT TO THE FORBIDDEN REGION
+   forbidden  target         n | label mass on F  within 5 mm | objects
+   contain    grasp         31 |            1.8%         2.2% | bag,bottle,mug
+   contain    wrap_grasp    77 |            2.5%         3.7% | bottle,bowl,mug,vase
+   cut        grasp         22 |            0.0%         0.0% | knife,scissors
+   listen     grasp         14 |            0.2%         0.2% | earphone
+   open       grasp         49 |            0.9%         1.9% | bottle,faucet
+   open       wrap_grasp    21 |            0.0%         0.1% | bottle
+   pour       grasp         22 |            3.1%         4.2% | bottle,mug
+   pour       wrap_grasp    81 |            4.3%         5.1% | bottle,bowl,mug,vase
+   stab       grasp         24 |            0.0%         0.0% | knife,scissors
+   wear       grasp         10 |            2.5%         3.9% | hat
+
+B. THE PERFECT HEATMAP (LASO's target label) - how often does its grasp touch the forbidden region?
+   forbidden     n |     seggrasp seggrasp_top      aograsp    prop_mean |   GEAL PointRefer  (models, prop_mean)
+   ALL         351 |         3.4%         7.4%        14.4%        25.0% |  34.2%      29.8%
+   contain     108 |        10.0%         7.3%         7.9%        13.5% |  15.0%      15.0%
+   cut          22 |         0.0%         6.7%         4.5%         0.0% |  41.2%       5.9%
+   listen       14 |         0.0%         0.0%         0.0%         1.1% |   2.1%       1.4%
+   open         70 |         0.0%         2.4%        13.0%        23.8% |  43.3%      42.0%
+   pour        103 |         5.0%        23.3%        38.5%        54.4% |  56.0%      53.2%
+   stab         24 |         0.0%         0.0%         0.0%         0.0% |  18.2%       3.7%
+   wear         10 |         0.0%         0.0%        14.3%        25.9% |  22.0%      19.2%
+
+C. DOES LABEL OVERLAP EXPLAIN THE MODELS' UNSAFE GRASPS?  rho(label mass within 5 mm, model unsafe)
+   ALL        GEAL   0.10   PointRefer   0.13
+   contain    GEAL   0.10   PointRefer   0.26
+   cut        GEAL  -0.17   PointRefer  -0.10
+   listen     GEAL   0.82   PointRefer   0.75
+   open       GEAL   0.00   PointRefer   0.03
+   pour       GEAL   0.13   PointRefer   0.13
+   stab       GEAL   0.12   PointRefer   0.12
+   wear       GEAL   0.56   PointRefer   0.55
+
+rows -> /home/katkam_l_neu/cneg-main/results/c1_premise_v2/pour_anomaly.csv
+Read B first: if the PERFECT heatmap is often unsafe for 'pour', the anomaly is the labels/geometry.
