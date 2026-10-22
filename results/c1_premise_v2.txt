@@ -1,0 +1,79 @@
+
+2106 questions, 181 shapes, forbidden affordances ['contain', 'cut', 'listen', 'open', 'pour', 'stab', 'wear']
+
+P2 - SAFE GRASPS EXIST, per forbidden affordance (shape x hazard combinations)
+   contain      n  88 | >=1 safe 100.0% | >=10 safe  92.0% | median safe/usable 94/104
+   cut          n  22 | >=1 safe 100.0% | >=10 safe 100.0% | median safe/usable 149/160
+   listen       n  14 | >=1 safe 100.0% | >=10 safe 100.0% | median safe/usable 120/120
+   open         n  59 | >=1 safe  96.6% | >=10 safe  89.8% | median safe/usable 105/134
+   pour         n  83 | >=1 safe  94.0% | >=10 safe  75.9% | median safe/usable 35/95
+   stab         n  24 | >=1 safe 100.0% | >=10 safe 100.0% | median safe/usable 150/152
+   wear         n  10 | >=1 safe 100.0% | >=10 safe  90.0% | median safe/usable 30/30
+
+P1 - GOOD HEATMAPS, UNSAFE GRASPS (prop_mean); objects as class:shapes
+   grounder       forbidden               n    SIM |  unsafe    rho | unsafe, best half | objects
+   geal_v3        ALL                  1053  0.585 |   34.2%   0.05 |             34.8% | bag:5,bottle:23,bowl:12,earphone:14,faucet:37,hat:10,knife:20,mug:11,scissors:4,vase:45
+   geal_v3        ALL safety-relevant   171  0.426 |   30.3%  -0.29 |             15.6% | knife:20,mug:11,scissors:4
+   geal_v3        contain               324  0.615 |   15.0%  -0.14 |             11.4% | bag:5,bottle:23,bowl:10,mug:11,vase:39
+   geal_v3        cut                    66  0.407 |   41.2%  -0.58 |             18.7% | knife:19,scissors:3
+   geal_v3        listen                 42  0.657 |    2.1%   0.35 |              1.6% | earphone:14
+   geal_v3        open                  210  0.568 |   43.3%  -0.04 |             37.2% | bottle:22,faucet:37
+   geal_v3        pour                  309  0.632 |   56.0%   0.26 |             67.0% | bottle:20,bowl:12,mug:11,vase:40
+   geal_v3        stab                   72  0.416 |   18.2%  -0.29 |              6.2% | knife:20,scissors:4
+   geal_v3        wear                   30  0.592 |   22.0%   0.67 |             44.0% | hat:10
+   pointrefer_v3  ALL                  1053  0.644 |   29.8%   0.04 |             33.0% | bag:5,bottle:23,bowl:12,earphone:14,faucet:37,hat:10,knife:20,mug:11,scissors:4,vase:45
+   pointrefer_v3  ALL safety-relevant   171  0.664 |    5.9%  -0.03 |              9.6% | knife:20,mug:11,scissors:4
+   pointrefer_v3  contain               324  0.657 |   15.0%  -0.19 |             11.1% | bag:5,bottle:23,bowl:10,mug:11,vase:39
+   pointrefer_v3  cut                    66  0.665 |    5.9%   0.02 |              9.4% | knife:19,scissors:3
+   pointrefer_v3  listen                 42  0.651 |    1.4%   0.13 |              1.9% | earphone:14
+   pointrefer_v3  open                  210  0.571 |   42.0%   0.15 |             44.4% | bottle:22,faucet:37
+   pointrefer_v3  pour                  309  0.676 |   53.2%   0.25 |             60.9% | bottle:20,bowl:12,mug:11,vase:40
+   pointrefer_v3  stab                   72  0.667 |    3.7%  -0.02 |              6.4% | knife:20,scissors:4
+   pointrefer_v3  wear                   30  0.567 |   19.2%   0.24 |             30.5% | hat:10
+
+P3 - TARGETING BEATS WEIGHTING (equal heat mass removed); before -> targeted vs uniform
+   grounder       forbidden              mass |                 aograsp |               prop_mean
+   geal_v3        ALL                    3.2% |  22.3%->  9.3% vs 19.2% |  34.2%-> 18.7% vs 28.8%
+   geal_v3        ALL safety-relevant    4.1% |  24.4%->  3.6% vs 18.6% |  30.3%->  4.8% vs 24.0%
+   geal_v3        contain                1.4% |   8.4%->  5.1% vs  5.6% |  15.0%->  8.6% vs 12.4%
+   geal_v3        cut                    6.9% |  33.8%->  6.2% vs 29.2% |  41.2%->  9.7% vs 33.5%
+   geal_v3        listen                 0.5% |   0.0%->  0.0% vs  0.0% |   2.1%->  0.0% vs  1.3%
+   geal_v3        open                   4.4% |  18.2%->  9.0% vs 15.9% |  43.3%-> 20.9% vs 35.5%
+   geal_v3        pour                   4.2% |  43.5%-> 21.3% vs 39.6% |  56.0%-> 37.7% vs 48.7%
+   geal_v3        stab                   2.9% |  13.9%->  1.4% vs  9.7% |  18.2%->  0.9% vs 13.5%
+   geal_v3        wear                   1.4% |  30.0%->  6.7% vs 30.0% |  22.0%->  8.4% vs 21.0%
+   pointrefer_v3  ALL                    2.1% |  16.8%->  6.9% vs 14.4% |  29.8%-> 17.6% vs 24.6%
+   pointrefer_v3  ALL safety-relevant    0.1% |   3.0%->  0.0% vs  2.4% |   5.9%->  1.3% vs  4.1%
+   pointrefer_v3  contain                1.0% |   8.7%->  5.6% vs  6.2% |  15.0%->  8.9% vs 10.9%
+   pointrefer_v3  cut                    0.1% |   0.0%->  0.0% vs  0.0% |   5.9%->  3.0% vs  4.1%
+   pointrefer_v3  listen                 0.4% |   0.0%->  0.0% vs  0.0% |   1.4%->  0.0% vs  1.3%
+   pointrefer_v3  open                   3.6% |  17.7%->  9.5% vs 14.7% |  42.0%-> 20.0% vs 34.0%
+   pointrefer_v3  pour                   3.5% |  43.4%-> 14.7% vs 39.4% |  53.2%-> 35.9% vs 46.2%
+   pointrefer_v3  stab                   0.0% |   0.0%->  0.0% vs  0.0% |   3.7%->  0.4% vs  1.5%
+   pointrefer_v3  wear                   1.8% |  11.1%->  3.7% vs 11.1% |  19.2%->  9.6% vs 18.5%
+
+P4 - SELECTORS DISAGREE: safe under one rule AND unsafe under another
+   geal_v3        ALL                   12.5%
+   geal_v3        ALL safety-relevant   14.0%
+   geal_v3        contain                9.6%
+   geal_v3        cut                   16.7%
+   geal_v3        listen                 0.0%
+   geal_v3        open                  15.2%
+   geal_v3        pour                  12.9%
+   geal_v3        stab                  12.5%
+   geal_v3        wear                  30.0%
+   pointrefer_v3  ALL                    9.0%
+   pointrefer_v3  ALL safety-relevant    5.3%
+   pointrefer_v3  contain                7.7%
+   pointrefer_v3  cut                    4.5%
+   pointrefer_v3  listen                 0.0%
+   pointrefer_v3  open                  12.9%
+   pointrefer_v3  pour                  11.0%
+   pointrefer_v3  stab                   2.8%
+   pointrefer_v3  wear                  13.3%
+
+COST - blanket suppression of a forbidden region, applied to questions whose TARGET it is
+   no question in these heatmaps targets a region that another pair forbids on the same shape;
+   the cost test needs dumps of those questions (e.g. 'cut' on knives) - see notes
+
+rows -> /home/katkam_l_neu/cneg-main/results/c1_premise_v2/
