@@ -33,7 +33,7 @@ def main():
     ap.add_argument("--repo", default=os.path.expanduser("~/cneg-release"), type=Path)
     ap.add_argument("--data", required=True, type=Path)
     ap.add_argument("--split", default="test")
-    ap.add_argument("--heatmaps", required=True, type=Path,
+    ap.add_argument("--heatmaps", required=False, default=None, type=Path,
                     help="used only to decide WHICH shapes need proposals, and their object name")
     ap.add_argument("--pairs", type=Path, nargs="*", default=None)
     ap.add_argument("--gripper-config", required=True, type=Path)
@@ -42,6 +42,8 @@ def main():
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--from-anno", default="", help="comma-separated LASO classes: take shapes from "
+                    "anno_<split>.pkl instead of a heatmap folder (no heatmaps needed)")
     args = ap.parse_args()
 
     for p in (args.repo / "src", args.repo / "src" / "stage5"):
@@ -60,7 +62,14 @@ def main():
     obj_map = mg.load_object_map(args.pairs) if args.pairs else {}
     objects = mg.load_objects(args.data, args.split, "laso")
     shape_obj = {}
-    for npth in sorted(args.heatmaps.glob("*__neg.npy")):
+    if args.from_anno:                      # shapes straight from LASO's annotations
+        import pickle
+        want = {c.strip().lower() for c in args.from_anno.split(",") if c.strip()}
+        for e in pickle.load(open(args.data / f"anno_{args.split}.pkl", "rb")):
+            sid = str(e["shape_id"])
+            if e["class"].lower() in want and sid in objects:
+                shape_obj.setdefault(sid, obj_map.get(sid, "") or e["class"])
+    for npth in (sorted(args.heatmaps.glob("*__neg.npy")) if args.heatmaps else []):
         stem = npth.name[: -len("__neg.npy")]
         sid = stem.split("__")[0]
         if sid in shape_obj or sid not in objects:

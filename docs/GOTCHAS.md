@@ -86,3 +86,8 @@ Refs: **E** = explainer Part 11, **N** = notes §17–§21, §23.11d.
   best_model.t7). Bit-identity is the wrong test. dump_heatmaps_openad.py does NOT seed per pair, so
   the two halves of a pair get different draws: noise, not bias. Add GEAL-style per-stem seeding
   before any new OpenAD paired comparison.
+- **GraspGen scale: four categories use the 20 cm default.** make_grasps.OBJECT_LENGTH_M has no
+  entry for bag, earphone, hat or vase, so to_metres() silently uses DEFAULT_LENGTH_M (20 cm). Stage 5
+  test proposals, every C1 premise check, and the C1 train/val proposals all share this, so they are
+  mutually consistent. Earphone and vase are plausible at 20 cm; bag and hat are undersized. Decision
+  2026-10-22: keep the default (option A) and test it with milestone M4b in docs/c1_training_design.md.

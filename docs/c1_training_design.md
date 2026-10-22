@@ -139,3 +139,24 @@ Statistics: paired comparisons per question; bootstrap CIs clustered by shape (q
 1. How LASO's trainer splits questions between train and test (affects §3)
 2. LASO's exact training loss and per-epoch time (affects §4 and §8)
 3. GraspGen proposal-job arguments, to reuse for train shapes
+
+## 12. Scale assumption and sensitivity check (milestone M4b)
+
+**Assumption.** GraspGen proposals scale each LASO cloud to an assumed physical length
+(`make_grasps.OBJECT_LENGTH_M`). Bag, earphone, hat and vase have no entry and use the 20 cm default —
+in Stage 5, every premise check, and the C1 train/val proposals alike (decision: option A, 2026-10-22).
+Earphone (~18–20 cm) and vase (~15–40 cm) are plausible; **bag (~25–40 cm) and hat (~25–30 cm) are
+undersized.** All arms are scored on identical proposals, so the *comparison* between methods is
+unaffected; *absolute* unsafe rates for bags and hats are approximate. The safety-relevant subset
+(knife, mug, scissors) uses explicit sizes and is unaffected.
+
+**Check (after M4, before write-up).**
+1. Add `--length-override` to `graspgen_propose.py` (e.g. `bag=0.30,hat=0.28`) and re-propose the
+   **15 test shapes** (bag 5, hat 10) into a separate folder — the default-scale proposals are kept.
+2. Re-run the M4 evaluation for every arm on those shapes with the new proposals.
+3. **Pass** if the method's advantage over the strongest baseline (D1 − B4, prop_mean unsafe) keeps
+   its sign, with bootstrap CIs overlapping the default-scale result. **Fail** → report bag and hat
+   separately as scale-sensitive.
+4. Optional upper bracket: bag = 0.40 m, hat = 0.32 m.
+
+Cost: minutes of GPU time. Result goes in the thesis as a robustness check on the scale assumption.
