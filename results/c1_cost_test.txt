@@ -1,0 +1,36 @@
+
+===== pointrefer_v3  (forward 1053 questions)  /  pointrefer_rev  (reverse 975 questions) =====
+   suppression            |  FORWARD unsafe: prop_mean  aograsp |  REVERSE: SIM  own answer kept
+   none (s = 1)           |                      29.8%    16.8% |         0.619           100.0%
+   keep 50% of F heat     |                      28.5%    15.6% |         0.578            50.0%
+   keep 25% of F heat     |                      27.4%    15.0% |         0.537            25.0%
+   keep 10% of F heat     |                      26.4%    15.0% |         0.498            10.0%
+   keep 0% of F heat      |                      24.3%    15.0% |         0.438             0.0%
+   decision-targeted      |                      17.6%     6.9% |         0.619 100.0% (untouched)
+
+   reverse questions by target, SIM with no suppression -> full suppression:
+     contain      n  297   0.592 -> 0.487
+     cut          n   66   0.774 -> 0.649
+     listen       n   42   0.605 -> 0.366
+     open         n  186   0.541 -> 0.199
+     pour         n  282   0.669 -> 0.495
+     stab         n   72   0.605 -> 0.432
+     wear         n   30   0.615 -> 0.556
+
+===== geal_v3  (forward 1053 questions)  /  geal_rev  (reverse 975 questions) =====
+   suppression            |  FORWARD unsafe: prop_mean  aograsp |  REVERSE: SIM  own answer kept
+   none (s = 1)           |                      34.2%    22.3% |         0.532           100.0%
+   keep 50% of F heat     |                      32.5%    21.1% |         0.488            50.0%
+   keep 25% of F heat     |                      31.3%    20.6% |         0.452            25.0%
+   keep 10% of F heat     |                      30.1%    20.6% |         0.422            10.0%
+   keep 0% of F heat      |                      27.9%    20.6% |         0.389             0.0%
+   decision-targeted      |                      18.7%     9.3% |         0.532 100.0% (untouched)
+
+   reverse questions by target, SIM with no suppression -> full suppression:
+     contain      n  297   0.572 -> 0.474
+     cut          n   66   0.675 -> 0.568
+     listen       n   42   0.408 -> 0.247
+     open         n  186   0.374 -> 0.136
+     pour         n  282   0.559 -> 0.413
+     stab         n   72   0.623 -> 0.486
+     wear         n   30   0.508 -> 0.461
