@@ -80,3 +80,9 @@ Refs: **E** = explainer Part 11, **N** = notes §17–§21, §23.11d.
   non-sorted order; concatenating as listed misplaces whole blocks, so h5 index != split-list index.
   Only categories with >1,024 shapes per split are affected (Chair, Table, ...). Fixed with `sorted()`
   in all three scripts/partnet tools; knife/mug/bottle/scissors results were never affected.
+- **OpenAD is stochastic, like GEAL.** Its PointNet++ draws the FPS start with torch.randint
+  (models/pointnet_util.py:75), so re-dumps differ point by point (max abs diff ~0.39) while agreeing
+  as heatmaps (median r = 0.994, 83% of top-200 points shared; reproduction verified 2026-10-22 with
+  best_model.t7). Bit-identity is the wrong test. dump_heatmaps_openad.py does NOT seed per pair, so
+  the two halves of a pair get different draws: noise, not bias. Add GEAL-style per-stem seeding
+  before any new OpenAD paired comparison.
