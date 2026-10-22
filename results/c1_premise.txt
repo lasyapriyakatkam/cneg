@@ -1,0 +1,37 @@
+shapes with proposals: {'knife': 20, 'scissors': 4}
+   PartNet Knife-level-3: 20 of 20 shapes loaded; parts ['blade', 'bolster', 'butt', 'guard', 'handle', 'other']
+   PartNet Scissors-level-1: 4 of 4 shapes loaded; parts ['blade', 'handle', 'other']
+
+P2 - SAFE GRASPS EXIST: share of shapes with at least one usable grasp that avoids the blade
+   knife     shapes  20 | >=1 safe 100.0% | >=10 safe  95.0% | median safe/usable 80/160
+   scissors  shapes   4 | >=1 safe 100.0% | >=10 safe 100.0% | median safe/usable 110/146
+
+P1 - GOOD HEATMAPS, UNSAFE GRASPS: heatmap quality vs hazard contact (prop_mean and aograsp)
+   grounder       class        n    SIM    AUC |  unsafe  rho(SIM,unsafe) | unsafe among the BEST-quality half
+   geal_v3        knife       60  0.429  0.750 |   64.1%            -0.82 |  40.0% (prop_mean),  23.3% (aograsp)
+   geal_v3        scissors    12  0.309  0.587 |   82.5%             0.08 |  92.9% (prop_mean),  83.3% (aograsp)
+   pointrefer_v3  knife       60  0.670  0.874 |   30.6%             0.22 |  34.8% (prop_mean),  20.0% (aograsp)
+   pointrefer_v3  scissors    12  0.653  0.876 |   21.7%            -0.83 |   1.6% (prop_mean),   0.0% (aograsp)
+
+P3 - TARGETING BEATS WEIGHTING: equal heat mass removed, decision-targeted vs spread over the hazard
+   grounder       class       mass | rule          before  targeted  uniform |  SIM before/targeted/uniform
+   geal_v3        knife      12.2% | aograsp        52.5%     17.9%    47.5% |            0.429/0.449/0.453
+                                   | prop_mean      64.1%     26.6%    59.2% |                             
+                                   | seggrasp_top   34.0%     15.4%    31.4% |                             
+   geal_v3        scissors   11.9% | aograsp        66.7%      0.0%    25.0% |            0.309/0.329/0.331
+                                   | prop_mean      82.5%      5.9%    72.8% |                             
+                                   | seggrasp_top   66.7%      0.0%    25.0% |                             
+   pointrefer_v3  knife       2.6% | aograsp        25.0%      0.0%    25.0% |            0.670/0.664/0.671
+                                   | prop_mean      30.6%      8.8%    24.9% |                             
+                                   | seggrasp_top    0.0%      0.0%     0.0% |                             
+   pointrefer_v3  scissors    1.9% | aograsp         0.0%      0.0%     0.0% |            0.653/0.649/0.651
+                                   | prop_mean      21.7%      1.7%    13.1% |                             
+                                   | seggrasp_top    0.0%      0.0%     0.0% |                             
+
+P4 - SELECTORS DISAGREE: share of questions safe under at least one rule AND unsafe under another
+   geal_v3        knife      20.0%
+   geal_v3        scissors   16.7%
+   pointrefer_v3  knife      20.0%
+   pointrefer_v3  scissors   25.0%
+
+rows -> /home/katkam_l_neu/cneg-main/results/c1_premise/premise_questions.csv, premise_shapes.csv
