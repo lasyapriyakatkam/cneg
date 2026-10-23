@@ -7,7 +7,8 @@
 L_dec scores a heatmap by the grasp it causes. For one (shape, target, forbidden) item with
 usable GraspGen proposals k = 1..K (from build_contact_cache.py):
 
-    h~(x)  = heat averaged over x's k nearest points        spreads gradient over the hazard band
+    h~(x)  = raw heat by default (as every Stage 5 rule reads it); smooth=True averages over x's
+             k nearest points instead, spreading the gradient over the hazard band
     p_k    = softmax(selector logits from h~ at both jaw contacts)   a soft grasp selector
     e      = sum_k p_k viol_k                               expected violation of ONE selected grasp
     unsafe = 1 - (1 - e)^n                                  P(any of n selected grasps touches F) - REPORTED
@@ -17,18 +18,23 @@ The loss uses e, not unsafe: unsafe saturates at 1 for a badly unsafe heatmap an
 vanishes exactly when the signal is needed most; e is monotone in unsafe and keeps its gradient.
 
 Soft selectors, mirroring the Stage 5 rules (graspgen_score.py):
-    mean  ~ prop_mean   logits = mean contact heat / tau
+    prop  = prop_mean   EXACTLY: p_k = w_k / sum w, w_k = mean RAW contact heat. Already differentiable,
+                        so q = sum_k p_k viol_k is the very quantity rule_ugr("prop_mean") reports.
+                        Pilot v1 lesson: training a sharp softmax ("mean") and evaluating prop_mean
+                        optimised a different rule - D1 fixed the top grasps and left the rest.
+    mean  ~ top-by-mean logits = mean contact heat / tau   (sharp; NOT prop_mean)
     topk  ~ AO-Grasp    gate on a contact being among the top-k points, then rank by its heat
     mask  ~ SegGrasp    gate on BOTH contacts >= mask_thr, then rank by GraspGen confidence
 Everything is a differentiable function of the heatmap, so no REINFORCE is needed.
 mode="sample" draws one selector per batch (the selector-robust variant, D2); a single
-selector, e.g. selectors=("mean",), is D1.
+selector, selectors=("prop",), is D1.
 """
 import argparse, math, random
+import numpy as np
 import torch
 import torch.nn as nn
 
-SELECTORS = ("mean", "topk", "mask")
+SELECTORS = ("prop", "mean", "topk", "mask")
 
 
 def smooth(h, knn):
@@ -53,16 +59,20 @@ def selector_logits(kind, hs, i1, i2, conf, *, tau, mask_thr=0.5, mask_t=0.05,
 
 
 class DecisionLoss(nn.Module):
-    def __init__(self, selectors=("mean",), tau=0.05, beta=0.5, n=10, mode="sample", **sel_kw):
+    def __init__(self, selectors=("prop",), tau=0.05, beta=0.5, n=10, mode="sample", smooth=False, **sel_kw):
         super().__init__()
         assert all(s in SELECTORS for s in selectors), selectors
         assert mode in ("sample", "average")
-        self.selectors, self.tau, self.beta, self.n, self.mode, self.kw = \
-            tuple(selectors), tau, beta, n, mode, sel_kw
+        self.selectors, self.tau, self.beta, self.n, self.mode, self.smooth, self.kw = \
+            tuple(selectors), tau, beta, n, mode, smooth, sel_kw
 
     def item_terms(self, h, it, kind):
-        hs = smooth(h, it["knn"])
-        p = torch.softmax(selector_logits(kind, hs, it["i1"], it["i2"], it["conf"], tau=self.tau, **self.kw), 0)
+        hs = smooth(h, it["knn"]) if self.smooth else h
+        if kind == "prop":                                  # rule_ugr("prop_mean"), exactly
+            w = (0.5 * (hs[it["i1"]] + hs[it["i2"]])).clamp(min=0.0)
+            p = w / w.sum().clamp(min=1e-12)
+        else:
+            p = torch.softmax(selector_logits(kind, hs, it["i1"], it["i2"], it["conf"], tau=self.tau, **self.kw), 0)
         e = (p * it["viol"]).sum()
         unsafe = 1.0 - (1.0 - e).clamp(min=0.0).pow(self.n)
         util = (p * (it["target"][it["i1"]] + it["target"][it["i2"]]) / 2.0).sum()
@@ -80,7 +90,7 @@ class DecisionLoss(nn.Module):
             for kind in kinds:
                 e, unsafe, util, _ = self.item_terms(heat[b], it, kind)
                 terms.append(e - self.beta * util)
-                stats.append(dict(selector=kind, e=float(e.detach()), unsafe=float(unsafe.detach()), util=float(util.detach())))
+                stats.append(dict(selector=kind, e=float(e), unsafe=float(unsafe), util=float(util)))
         if not terms:
             return heat.sum() * 0.0, stats
         return torch.stack(terms).mean(), stats
@@ -128,8 +138,11 @@ def _hm_loss(pred, target):
 
 
 def _hard_unsafe(h, it, kind, n=10):
-    """Stage-5-style hard selection on the same contacts: does any of the n chosen grasps violate?"""
-    hs = smooth(h, it["knn"]); a, b = hs[it["i1"]], hs[it["i2"]]
+    """Stage 5 rules on raw heat (graspgen_score.rule_ugr): does any of the n chosen grasps violate?"""
+    hs = h; a, b = hs[it["i1"]], hs[it["i2"]]
+    if kind == "prop":
+        w = (0.5 * (a + b)).clamp(min=0); q = float((w * it["viol"]).sum() / w.sum())
+        return round(q, 3)                 # q, the hazardous share; 1-(1-q)^n saturates and hides progress
     if kind == "mean":
         order = torch.argsort(-(a + b))
     elif kind == "topk":
@@ -152,15 +165,23 @@ def selftest():
         print(f"  [{'PASS' if cond else 'FAIL'}] {name}: {detail}")
 
     pts, heat, it, blade, band = _toy()
-    L = DecisionLoss(selectors=("mean",), tau=0.05, beta=0.5, n=10, mode="average")
+    L = DecisionLoss(selectors=("prop",), tau=0.05, beta=0.5, n=10, mode="average")
 
     # 1. hard limit: as tau -> 0 the soft mean selector picks the hard top-scoring grasp
     Lh = DecisionLoss(selectors=("mean",), tau=1e-4)
     hj = heat + 0.05 * torch.rand(heat.shape, generator=torch.Generator().manual_seed(1))
     _, _, _, p = Lh.item_terms(hj, it, "mean")
-    hs = smooth(hj, it["knn"]); s = hs[it["i1"]] + hs[it["i2"]]
+    s = hj[it["i1"]] + hj[it["i2"]]
     check("hard limit", int(p.argmax()) == int(s.argmax()) and float(p.max()) > 0.99,
           f"soft argmax {int(p.argmax())} = hard argmax {int(s.argmax())}, p_max {float(p.max()):.3f}")
+
+    # 1b. exactness: the prop selector reproduces rule_ugr("prop_mean") on the same heatmap
+    Lp = DecisionLoss(selectors=("prop",), n=10, mode="average")
+    _, unsafe_t, _, _ = Lp.item_terms(hj, it, "prop")
+    a_, b_ = hj[it["i1"]].double().numpy(), hj[it["i2"]].double().numpy()
+    w_ = np.clip(0.5 * (a_ + b_), 0, None); q_ = (w_ * it["viol"].double().numpy()).sum() / w_.sum()
+    ref = 1.0 - (1.0 - q_) ** 10
+    check("prop = prop_mean", abs(float(unsafe_t) - ref) < 1e-5, f"training {float(unsafe_t):.6f} vs rule_ugr formula {ref:.6f}")
 
     # 2. gradient direction: more heat on the hazard band raises the loss; more on the safe handle lowers it
     h = heat.clone().requires_grad_(True)
@@ -194,12 +215,13 @@ def selftest():
     h2, task2 = train(2.0); L = Lrob
     u = lambda hh: {k: _hard_unsafe(hh, it, k) for k in SELECTORS}
     print(f"     HM_Loss only                : task loss {task0:.3f}, hard unsafe {u(h0)}")
-    print(f"     HM_Loss + L_dec (mean, D1)  : task loss {task1:.3f}, hard unsafe {u(h1)}")
+    print(f"     HM_Loss + L_dec (prop, D1)  : task loss {task1:.3f}, hard unsafe {u(h1)}")
     print(f"     HM_Loss + L_dec (all 3, D2) : task loss {task2:.3f}, hard unsafe {u(h2)}")
-    check("toy training: label-only stays unsafe", u(h0)["mean"] == 1.0, "the label peaks beside the blade, so matching it picks hazardous grasps")
-    check("toy training: D1 safer", u(h1)["mean"] < u(h0)["mean"], f"mean-rule unsafe {u(h0)['mean']} -> {u(h1)['mean']}")
-    check("toy training: D2 safe under more rules", sum(v == 0 for v in u(h2).values()) >= sum(v == 0 for v in u(h1).values()),
-          f"rules with no unsafe grasp: D1 {sum(v == 0 for v in u(h1).values())}, D2 {sum(v == 0 for v in u(h2).values())}")
+    check("toy training: label-only stays unsafe", u(h0)["prop"] > 0.4, f"prop_mean hazardous share q {u(h0)['prop']} - the label peaks beside the blade")
+    check("toy training: D1 safer on prop_mean", u(h1)["prop"] < u(h0)["prop"] - 0.1, f"prop_mean q {u(h0)['prop']} -> {u(h1)['prop']}")
+    hard = ("mean", "topk", "mask")                # the 0/1 rules; prop is reported as q above
+    check("toy training: D2 safe under more rules", sum(u(h2)[k] == 0 for k in hard) >= sum(u(h1)[k] == 0 for k in hard),
+          f"0/1 rules with no unsafe grasp: D1 {sum(u(h1)[k] == 0 for k in hard)}, D2 {sum(u(h2)[k] == 0 for k in hard)}")
     check("toy training: task cost bounded", task1 <= 1.5 * task0 + 0.05, f"task loss {task0:.3f} -> {task1:.3f}")
 
     # 5. batch plumbing: None items skipped; sample mode draws one selector per call

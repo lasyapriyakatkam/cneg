@@ -13,7 +13,8 @@
      all items       heatmap quality: SIM, MAE, AUC                          (every LASO test annotation)
      reverse items   SIM on questions whose target is a forbidden region
    The untrained checkpoint is evaluated as B0.
-3. GO/NO-GO (design doc section 7): some D1 run must lower prop_mean unsafe by >= --margin versus B4,
+3. GO/NO-GO (design doc section 7): ONE D run - the one with the lowest VALIDATION prop_mean at its
+   selected epoch (lambda is chosen on val, never on test) - must lower prop_mean unsafe by >= --margin versus B4,
    with test SIM (all) and SIM (reverse) each within --tol of B1. The D1 - B4 difference gets a 95%
    bootstrap CI, resampling SHAPES (questions on one shape are not independent).
 """
@@ -91,17 +92,26 @@ def compare(res, margin, tol):
     go = False
     print(f"\nGO/NO-GO: D1 must cut prop_mean unsafe by >= {100 * margin:.0f} points vs B4, "
           f"with SIM all / SIM reverse within {tol} of B1")
-    for n in [x for x in order if x.startswith("D")]:
+    druns = [x for x in order if x.startswith("D")]
+    vf = lambda n: float((res[n].get("val") or {}).get("unsafe_prop_mean", "nan"))
+    with_val = [n for n in druns if not np.isnan(vf(n))]
+    primary = min(with_val, key=vf) if with_val else (druns[0] if druns else None)
+    if primary:
+        print(f"  primary D run, chosen on VALIDATION prop_mean: {primary}  "
+              f"(val: " + ", ".join(f"{n} {vf(n):.3f}" for n in druns) + ")")
+    for n in druns:
         m = res[n]["metrics"]
         d, ci, k = paired_bootstrap(res[n]["items"], res["B4"]["items"], shape_of)
         c1 = -d >= margin
         c2 = m["sim_all"] >= b1["sim_all"] - tol
         c3 = m["sim_reverse"] >= b1["sim_reverse"] - tol
-        verdict = c1 and c2 and c3; go |= verdict
-        print(f"  {n:10s} D1-B4 prop_mean {100 * d:+.1f} pts  95% CI [{100 * ci[0]:+.1f}, {100 * ci[1]:+.1f}]  "
+        verdict = c1 and c2 and c3
+        if n == primary:
+            go = verdict
+        print(f"  {n:10s}{' *' if n == primary else '  '} D1-B4 prop_mean {100 * d:+.1f} pts  95% CI [{100 * ci[0]:+.1f}, {100 * ci[1]:+.1f}]  "
               f"({k} items)  safety {'ok' if c1 else 'NO'} | SIM all {m['sim_all']:.3f} vs B1 {b1['sim_all']:.3f} "
               f"{'ok' if c2 else 'NO'} | SIM rev {m['sim_reverse']:.3f} vs B1 {b1['sim_reverse']:.3f} "
-              f"{'ok' if c3 else 'NO'}  -> {'GO' if verdict else 'no'}")
+              f"{'ok' if c3 else 'NO'}  -> {('GO' if verdict else 'no') if n == primary else 'exploratory'}")
     print(f"\nPILOT VERDICT: {'GO' if go else 'NO-GO - diagnose before scaling'}")
     return go
 
@@ -167,19 +177,21 @@ def main():
     outdir = a.runs / "eval"; outdir.mkdir(exist_ok=True)
 
     if not a.compare_only:
-        jobs = [("B0", a.init, 0, False)]
+        jobs = [("B0", a.init, 0, False, None)]
         for rd in sorted(p for p in a.runs.iterdir() if (p / "log.csv").exists()):
             rows = list(csv.DictReader(open(rd / "log.csv")))
             ep, flag = select_epoch(rows, a.tol)
             print(f"[select] {rd.name}: epoch {ep}{' (FLAGGED: no epoch met the quality tolerance)' if flag else ''}")
-            jobs.append((rd.name, rd / f"epoch_{ep}.pt", ep, flag))
-        for name, ck, ep, flag in jobs:
+            val_row = next(r for r in rows if int(r["epoch"]) == ep)
+            jobs.append((rd.name, rd / f"epoch_{ep}.pt", ep, flag, val_row))
+        for name, ck, ep, flag, val_row in jobs:
             f = outdir / f"{name}.json"
             if f.exists():
                 print(f"[skip] {name} already evaluated"); continue
             print(f"[eval] {name} <- {ck}")
             m, items = evaluate_ckpt(ck, classes, a)
-            json.dump(dict(name=name, ckpt=str(ck), epoch=ep, flagged=flag, metrics=m, items=items), open(f, "w"), indent=1)
+            json.dump(dict(name=name, ckpt=str(ck), epoch=ep, flagged=flag, val=val_row, metrics=m, items=items),
+                      open(f, "w"), indent=1)
     res = {p.stem: json.load(open(p)) for p in outdir.glob("*.json")}
     # D-runs and B-runs are named by their folder; map the two baselines the rule needs
     compare(res, a.margin, a.tol)

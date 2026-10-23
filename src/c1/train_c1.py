@@ -17,8 +17,8 @@ Every step combines three batches:
     B2  heat penalty on F, on EVERY question - standard and reverse batches too   (blanket)
     B3  heat penalty on F, forward questions only                           (question-aware labels)
     B4  as B3, F widened by 5 mm                                            (strongest label baseline)
-    D1  lam * L_dec, mean selector                                          (the method)
-    D2  lam * L_dec, all three selectors, one sampled per step              (selector-robust)
+    D1  lam * L_dec, one selector: prop = prop_mean exactly (--d1-selector)  (the method)
+    D2  lam * L_dec, all four selectors, one sampled per step               (selector-robust)
 Validation (LASO val split, Question0) after every epoch, and once before training (epoch 0):
   heatmap quality (SIM, MAE) on all val items, SIM on "reverse" items whose target is a forbidden
   region, and hard Stage 5 unsafe / no-grasp rates on val forward items under all four rules.
@@ -62,6 +62,9 @@ def parse():
     ap.add_argument("--tau", type=float, default=0.05)
     ap.add_argument("--beta", type=float, default=0.5)
     ap.add_argument("--n", type=int, default=10)
+    ap.add_argument("--d1-selector", default="prop", choices=("prop", "mean", "topk", "mask"),
+                    help="D1's single training selector. prop = prop_mean exactly (v2). Pilot v1 used 'mean'")
+    ap.add_argument("--smooth", action="store_true", help="kNN-smoothed contact heat (v1); default raw, as Stage 5 reads it")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-steps", type=int, default=0, help="per epoch, 0 = full standard epoch")
@@ -236,8 +239,8 @@ def main():
     print(f"[data] train: {len(Ltr.ds)} standard, {len(Ltr.forward)} forward | val: {len(Lva.forward)} forward, {len(Lva.reverse)} reverse")
     dec = None
     if a.arm in ("D1", "D2"):
-        dec = DecisionLoss(selectors=("mean",) if a.arm == "D1" else SELECTORS, tau=a.tau, beta=a.beta,
-                           n=a.n, mode="sample")
+        dec = DecisionLoss(selectors=(a.d1_selector,) if a.arm == "D1" else SELECTORS, tau=a.tau, beta=a.beta,
+                           n=a.n, mode="sample", smooth=a.smooth)
     opt = torch.optim.Adam([
         {"params": [p for n, p in model.named_parameters() if "text_encoder" not in n and p.requires_grad]},
         {"params": [p for n, p in model.named_parameters() if "text_encoder" in n and p.requires_grad], "lr": a.tlr}],

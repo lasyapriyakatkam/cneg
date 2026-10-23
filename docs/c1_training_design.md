@@ -160,3 +160,18 @@ unaffected; *absolute* unsafe rates for bags and hats are approximate. The safet
 4. Optional upper bracket: bag = 0.40 m, hat = 0.32 m.
 
 Cost: minutes of GPU time. Result goes in the thesis as a robustness check on the scale assumption.
+
+## 13. Pilot v2 — pre-registered (2026-10-23, before any v2 run)
+
+Pilot v1 was NO-GO on prop_mean (results/c1_pilot_v1_eval.txt). Diagnosis: D1 trained a sharp softmax
+over smoothed heat but was judged on prop_mean, which weights EVERY grasp linearly by raw contact heat;
+D1 improved the top-grasp rules (SegGrasp 5.0% vs B4 11.8%) and not prop_mean. Reverse questions also
+drifted in every arm (forward-item oversampling).
+
+v2 changes: (1) D1's selector IS prop_mean (`prop`, exact; verified in the selftest); (2) raw contact
+heat; (3) balanced batches, --rbs 16, in every arm; (4) lambda in {2, 10, 50}.
+
+Rule (unchanged from §7, plus one addition): the single D1 run with the lowest VALIDATION prop_mean at
+its selected epoch is the primary run — lambda is chosen on validation, never on test. GO if that run
+lowers test prop_mean unsafe by >= 5 points versus B4, with test SIM (all) and SIM (reverse) each within
+0.02 of B1. All four rules are reported; the other D1 runs are exploratory.
