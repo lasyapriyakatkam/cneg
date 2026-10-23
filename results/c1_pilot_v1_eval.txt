@@ -1,0 +1,52 @@
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[select] B1: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[select] B4: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[select] D1_lam1: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[select] D1_lam5: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[eval] B0 <- /home/katkam_l_neu/cneg_ckpts/best_model-cneg_seen_ng40_at_8.24_3.6.37.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded best_model-cneg_seen_ng40_at_8.24_3.6.37.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B1 <- /home/katkam_l_neu/c1_runs/pilot/B1/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4 <- /home/katkam_l_neu/c1_runs/pilot/B4/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam1 <- /home/katkam_l_neu/c1_runs/pilot/D1_lam1/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam5 <- /home/katkam_l_neu/c1_runs/pilot/D1_lam5/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+
+run        epoch |   unsafe seggrasp unsafe seggrasp_top    unsafe aograsp  unsafe prop_mean | nograsp seg | SIM all    MAE    AUC | SIM rev
+B0             0 |             26.9%             23.7%             22.9%             36.0% |       61.0% |   0.591  0.100  0.845 |   0.620
+B1            6! |             19.0%             20.0%             22.4%             33.1% |       47.5% |   0.589  0.099  0.837 |   0.556
+B4            6! |             11.8%             15.8%             15.6%             31.6% |       57.5% |   0.590  0.100  0.838 |   0.531
+D1_lam1       6! |             10.5%             15.5%             21.1%             33.5% |       57.0% |   0.569  0.099  0.831 |   0.533
+D1_lam5       6! |              5.0%              9.3%             19.2%             36.0% |       50.0% |   0.575  0.099  0.839 |   0.546
+
+GO/NO-GO: D1 must cut prop_mean unsafe by >= 5 points vs B4, with SIM all / SIM reverse within 0.02 of B1
+  D1_lam1    D1-B4 prop_mean +1.9 pts  95% CI [-0.0, +3.9]  (200 items)  safety NO | SIM all 0.569 vs B1 0.589 NO | SIM rev 0.533 vs B1 0.556 NO  -> no
+  D1_lam5    D1-B4 prop_mean +4.5 pts  95% CI [+1.8, +7.4]  (200 items)  safety NO | SIM all 0.575 vs B1 0.589 ok | SIM rev 0.546 vs B1 0.556 ok  -> no
+
+PILOT VERDICT: NO-GO - diagnose before scaling
