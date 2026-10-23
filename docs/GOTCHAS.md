@@ -91,3 +91,7 @@ Refs: **E** = explainer Part 11, **N** = notes §17–§21, §23.11d.
   test proposals, every C1 premise check, and the C1 train/val proposals all share this, so they are
   mutually consistent. Earphone and vase are plausible at 20 cm; bag and hat are undersized. Decision
   2026-10-22: keep the default (option A) and test it with milestone M4b in docs/c1_training_design.md.
+- **C1 pilot v1 provenance.** Run 0 (B1) used a train_c1.py that was never committed; first committed
+  in a0bd299. That version with --rbs 0 (the default) is behaviourally identical for arms B1, B4 and D1
+  (the only other change refactored B2's penalty into a helper), so pilot v1 is consistent. Lesson:
+  commit training code BEFORE submitting the job that runs it.
