@@ -22,7 +22,10 @@ Every step combines three batches:
 Validation (LASO val split, Question0) after every epoch, and once before training (epoch 0):
   heatmap quality (SIM, MAE) on all val items, SIM on "reverse" items whose target is a forbidden
   region, and hard Stage 5 unsafe / no-grasp rates on val forward items under all four rules.
-Checkpoints {'model': state_dict, ...} load in src/dump/dump_heatmaps_laso.py unchanged.
+Checkpoints {'model': state_dict, ...} load in src/dump/dump_heatmaps_laso.py unchanged. They are written
+to SCRATCH (--ckpt-dir, default $CNEG/c1_ckpts/<parent>/<run>), ~530 MB each, with a symlink in the run
+folder. Only two are kept: the epoch eval_c1.py's selection rule would choose, and the last epoch (its
+fallback). Home holds logs only - a full set of checkpoints there exceeded the home quota (pilot v1).
 """
 import argparse, csv, json, os, random, sys, time
 from collections import defaultdict
@@ -46,6 +49,8 @@ def parse():
     ap.add_argument("--banks", type=Path, default=Path.home() / "cneg_grasps")
     ap.add_argument("--classes", default="", help="restrict FORWARD items to these categories (pilot); standard batches stay all-category")
     ap.add_argument("--out", type=Path, default=Path.home() / "c1_runs/run")
+    ap.add_argument("--ckpt-dir", type=Path, default=None, help="default $CNEG/c1_ckpts/<out parent>/<out name>")
+    ap.add_argument("--tol", type=float, default=0.02, help="selection rule tolerance, as in eval_c1.py")
     ap.add_argument("--epochs", type=int, default=6)
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--tlr", type=float, default=1e-6, help="text encoder learning rate")
@@ -247,7 +252,15 @@ def main():
         writer.writerow(row); log.flush()
         print(f"[ep {epoch}] " + "  ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}" for k, v in row.items()))
 
-    record(0, dict(loss=float("nan"), extra=float("nan")), evaluate(model, Lva, a, torch, dev, gs, dl))
+    m0 = evaluate(model, Lva, a, torch, dev, gs, dl)
+    record(0, dict(loss=float("nan"), extra=float("nan")), m0)
+    ckdir = a.ckpt_dir or Path(CN) / "c1_ckpts" / a.out.parent.name / a.out.name
+    ckdir.mkdir(parents=True, exist_ok=True)
+    best = None                                            # (epoch, unsafe) under the selection rule
+    def eligible(m):                                       # identical to eval_c1.select_epoch
+        return (m["sim_all"] >= m0["sim_all"] - a.tol
+                and (np.isnan(m0["sim_reverse"]) or m["sim_reverse"] >= m0["sim_reverse"] - a.tol)
+                and not np.isnan(m["unsafe_prop_mean"]))
     rng = random.Random(a.seed)
     std_order = list(range(len(Ltr.ds)))
     for epoch in range(1, a.epochs + 1):
@@ -309,8 +322,22 @@ def main():
                       f"{time.time() - t0:.0f}s", flush=True)
         m = evaluate(model, Lva, a, torch, dev, gs, dl)
         record(epoch, {k: v / max(steps, 1) for k, v in sums.items()}, m)
-        torch.save({"model": model.state_dict(), "epoch": epoch, "arm": a.arm, "val": m, "args": vars(a) | {"out": str(a.out), "repo": str(a.repo), "ckpt": str(a.ckpt), "banks": str(a.banks)}},
-                   a.out / f"epoch_{epoch}.pt")
+        ck = ckdir / f"epoch_{epoch}.pt"
+        torch.save({"model": model.state_dict(), "epoch": epoch, "arm": a.arm, "val": m,
+                    "args": {k: str(v) for k, v in vars(a).items()}}, ck)
+        link = a.out / f"epoch_{epoch}.pt"
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        link.symlink_to(ck)
+        if eligible(m) and (best is None or m["unsafe_prop_mean"] < best[1]):
+            best = (epoch, m["unsafe_prop_mean"])
+        keep = {epoch} | ({best[0]} if best else set())
+        for e in range(1, epoch):                          # prune everything else, file and link
+            if e not in keep:
+                for f in (ckdir / f"epoch_{e}.pt", a.out / f"epoch_{e}.pt"):
+                    if f.is_symlink() or f.exists():
+                        f.unlink()
+        print(f"  [ckpt] kept epochs {sorted(keep)} in {ckdir}", flush=True)
     print(f"done -> {a.out}  (log.csv has epoch 0 = the untrained checkpoint, i.e. arm B0 on val)")
     if a.smoke:
         print("SMOKE PASSED")
