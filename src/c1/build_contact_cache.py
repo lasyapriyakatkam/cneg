@@ -10,6 +10,8 @@ For every shape with GraspGen proposals (~/cneg_grasps/<split>/) writes ~/cneg_g
   conf     (K,)   GraspGen confidence                                float32
   knn      (N,k)  each point's k nearest neighbours (contact smoothing) int32
   viol__F  (K,)   1 if either jaw is within eps of forbidden region F  uint8   (one per F)
+  mask__F  (N,)   forbidden region F itself (LASO mask >= 0.5)       uint8   baselines B2/B3
+  wide__F  (N,)   F widened by eps (points within 5 mm of F)          uint8   baseline B4
   pairs    (P,2)  the (target, forbidden) affordance pairs valid on this shape  str
 Contacts, eps, conf >= 0.8 and the 80 mm stroke cap come from src/stage5/graspgen_score.py, so
 training sees grasps exactly the way Stage 5 and the premise checks scored them. The
@@ -80,6 +82,8 @@ def main(argv=None):
             if f"viol__{F}" not in rec:
                 d = gs.dist_to_region(pts, Fm)
                 rec[f"viol__{F}"] = ((d[i1] < a.eps) | (d[i2] < a.eps)).astype(np.uint8)
+                rec[f"mask__{F}"] = Fm.astype(np.uint8)
+                rec[f"wide__{F}"] = (d < a.eps).astype(np.uint8)
                 viol_rate[F].append(rec[f"viol__{F}"].mean())
             pairs.append((T, F))
         if not pairs:
