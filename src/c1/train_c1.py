@@ -19,6 +19,10 @@ Every step combines three batches:
     B4  as B3, F widened by 5 mm                                            (strongest label baseline)
     D1  lam * L_dec, one selector: prop = prop_mean exactly (--d1-selector)  (the method)
     D2  lam * L_dec, all four selectors, one sampled per step               (selector-robust)
+Protecting the categories NOT trained on (pilot v2 lesson: the decision loss degraded them, SIM -0.037):
+  --anchor-lam  keep heatmaps on standard-batch items from untrained categories close to a FROZEN copy
+                of the starting model (distillation; mean squared difference of per-point probabilities)
+  --freeze-text freeze the text encoder, which every category's questions share
 Validation (LASO val split, Question0) after every epoch, and once before training (epoch 0):
   heatmap quality (SIM, MAE) on all val items, SIM on "reverse" items whose target is a forbidden
   region, and hard Stage 5 unsafe / no-grasp rates on val forward items under all four rules.
@@ -65,6 +69,8 @@ def parse():
     ap.add_argument("--d1-selector", default="prop", choices=("prop", "mean", "topk", "mask"),
                     help="D1's single training selector. prop = prop_mean exactly (v2). Pilot v1 used 'mean'")
     ap.add_argument("--smooth", action="store_true", help="kNN-smoothed contact heat (v1); default raw, as Stage 5 reads it")
+    ap.add_argument("--anchor-lam", type=float, default=0.0, help="distillation weight on untrained categories (v3: 20)")
+    ap.add_argument("--freeze-text", action="store_true", help="freeze the text encoder (v3)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-steps", type=int, default=0, help="per epoch, 0 = full standard epoch")
@@ -232,6 +238,18 @@ def main():
     classes = {c.strip().lower() for c in a.classes.split(",") if c.strip()}
 
     model, cfg, dl = build(a, torch); model.to(dev).train()
+    model0 = None
+    if a.anchor_lam > 0:                                   # frozen copy of the starting model, for the anchor
+        import copy
+        model0 = copy.deepcopy(model).eval()
+        for p_ in model0.parameters():
+            p_.requires_grad_(False)
+    if a.freeze_text:
+        nfz = 0
+        for n_, p_ in model.named_parameters():
+            if "text_encoder" in n_:
+                p_.requires_grad_(False); nfz += p_.numel()
+        print(f"[freeze] text encoder frozen: {nfz / 1e6:.1f}M parameters")
     hm = HM_Loss().to(dev)
     Ltr, Lva = Sets(AffordQ, "train", a.banks, classes), Sets(AffordQ, "val", a.banks, classes)
     if a.smoke:
@@ -241,10 +259,12 @@ def main():
     if a.arm in ("D1", "D2"):
         dec = DecisionLoss(selectors=(a.d1_selector,) if a.arm == "D1" else SELECTORS, tau=a.tau, beta=a.beta,
                            n=a.n, mode="sample", smooth=a.smooth)
-    opt = torch.optim.Adam([
-        {"params": [p for n, p in model.named_parameters() if "text_encoder" not in n and p.requires_grad]},
-        {"params": [p for n, p in model.named_parameters() if "text_encoder" in n and p.requires_grad], "lr": a.tlr}],
-        lr=a.lr, betas=(0.9, 0.999), eps=1e-8)
+    groups = [{"params": [p for n, p in model.named_parameters() if "text_encoder" not in n and p.requires_grad]}]
+    text_params = [p for n, p in model.named_parameters() if "text_encoder" in n and p.requires_grad]
+    if text_params:
+        groups.append({"params": text_params, "lr": a.tlr})
+    opt = torch.optim.Adam(groups, lr=a.lr, betas=(0.9, 0.999), eps=1e-8)
+    print(f"[opt] trainable parameters: {sum(p.numel() for g in groups for p in g['params']) / 1e6:.1f}M")
 
     log = open(a.out / "log.csv", "w", newline=""); writer = None
     def record(epoch, train_stats, m):
@@ -256,7 +276,7 @@ def main():
         print(f"[ep {epoch}] " + "  ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}" for k, v in row.items()))
 
     m0 = evaluate(model, Lva, a, torch, dev, gs, dl)
-    record(0, dict(loss=float("nan"), extra=float("nan")), m0)
+    record(0, dict(loss=float("nan"), extra=float("nan"), anchor=float("nan")), m0)
     ckdir = a.ckpt_dir or Path(CN) / "c1_ckpts" / a.out.parent.name / a.out.name
     ckdir.mkdir(parents=True, exist_ok=True)
     best = None                                            # (epoch, unsafe) under the selection rule
@@ -267,7 +287,8 @@ def main():
     rng = random.Random(a.seed)
     std_order = list(range(len(Ltr.ds)))
     for epoch in range(1, a.epochs + 1):
-        rng.shuffle(std_order); t0 = time.time(); sums = defaultdict(float); steps = 0
+        rng.shuffle(std_order); t0 = time.time(); steps = 0
+        sums = defaultdict(float, loss=0.0, extra=0.0, anchor=0.0)   # fixed keys: log.csv columns come from epoch 0
         nsteps = len(std_order) // a.bs
         if a.max_steps:
             nsteps = min(nsteps, a.max_steps)
@@ -279,6 +300,16 @@ def main():
             out = model([it[3] for it in items], pts)
             loss = hm(out.reshape(gt.shape), gt)
             extra = torch.zeros((), device=dev)
+            if model0 is not None:                         # anchor untrained categories to the starting model
+                bidx = std_order[s * a.bs : (s + 1) * a.bs]
+                keep = torch.tensor([Ltr.ds.anno[i]["class"].lower() not in classes for i in bidx], device=dev)
+                if keep.any():
+                    with torch.no_grad():
+                        h0 = heat_of(model0([it[3] for it in items], pts), len(items))
+                    d2 = ((heat_of(out, len(items)) - h0) ** 2).mean(dim=1)
+                    anc = d2[keep].mean()
+                    loss = loss + a.anchor_lam * anc
+                    sums["anchor"] += float(anc.detach())
             def blanket(h, anno_idx):                      # B2: penalise every forbidden region, any question
                 pen = []
                 for b, i in enumerate(anno_idx):

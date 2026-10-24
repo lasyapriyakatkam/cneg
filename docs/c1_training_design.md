@@ -175,3 +175,21 @@ Rule (unchanged from §7, plus one addition): the single D1 run with the lowest 
 its selected epoch is the primary run — lambda is chosen on validation, never on test. GO if that run
 lowers test prop_mean unsafe by >= 5 points versus B4, with test SIM (all) and SIM (reverse) each within
 0.02 of B1. All four rules are reported; the other D1 runs are exploratory.
+
+## 14. Pilot v3 — pre-registered (2026-10-23, before any v3 run)
+
+Pilot v2 was NO-GO (results/c1_pilot_v2_eval.txt): the primary D1 (lambda 10) cut prop_mean unsafe by
+16.6 points versus B4 (95% CI -24.6 to -9.1) but test SIM (all) fell 0.035 below B1. The quality breakdown
+(c1_runs/pilot_v2/quality_breakdown.json) put the drop in the 20 UNTRAINED categories (2,190 items,
+SIM -0.037), i.e. collateral damage, not intended deviation; it grew with lambda. D1 also refused more
+under SegGrasp (79.5% vs B1 62.0%).
+
+v3 changes, applied to EVERY arm: (1) anchor loss, --anchor-lam 20, keeping heatmaps on untrained-category
+items close to a frozen copy of the starting model; (2) text encoder frozen; (3) balanced batches as in v2.
+D1 lambda in {2, 10, 20}.
+
+Rule: (a) the primary D1 run is the one with the lowest VALIDATION prop_mean among D1 runs whose VALIDATION
+SIM (all), SIM (reverse) and SegGrasp no-grasp rate pass the checks below relative to B1's validation row;
+test is never consulted. (b) GO if the primary run, on TEST: lowers prop_mean unsafe by >= 5 points versus
+B4; keeps SIM (all) and SIM (reverse) within 0.02 of B1; and keeps the SegGrasp no-grasp rate at most
+5 points above B1's (new in v3 - stricter, not looser). All four rules are reported; other runs exploratory.
