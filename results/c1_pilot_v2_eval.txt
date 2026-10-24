@@ -1,0 +1,63 @@
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[select] B1: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[select] B4: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[select] D1_lam10: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[select] D1_lam2: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[select] D1_lam50: epoch 6 (FLAGGED: no epoch met the quality tolerance)
+[eval] B0 <- /home/katkam_l_neu/cneg_ckpts/best_model-cneg_seen_ng40_at_8.24_3.6.37.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded best_model-cneg_seen_ng40_at_8.24_3.6.37.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B1 <- /home/katkam_l_neu/c1_runs/pilot_v2/B1/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4 <- /home/katkam_l_neu/c1_runs/pilot_v2/B4/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam10 <- /home/katkam_l_neu/c1_runs/pilot_v2/D1_lam10/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam2 <- /home/katkam_l_neu/c1_runs/pilot_v2/D1_lam2/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam50 <- /home/katkam_l_neu/c1_runs/pilot_v2/D1_lam50/epoch_6.pt
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+
+run        epoch |   unsafe seggrasp unsafe seggrasp_top    unsafe aograsp  unsafe prop_mean | nograsp seg | SIM all    MAE    AUC | SIM rev
+B0             0 |             29.1%             27.4%             23.5%             35.8% |       60.5% |   0.591  0.100  0.846 |   0.622
+B1            6! |             26.3%             20.2%             21.4%             33.7% |       62.0% |   0.579  0.097  0.844 |   0.585
+B4            6! |             19.0%             16.7%             16.9%             30.1% |       68.5% |   0.565  0.097  0.840 |   0.581
+D1_lam10      6! |              0.0%              2.2%              6.8%             14.4% |       79.5% |   0.544  0.101  0.827 |   0.618
+D1_lam2       6! |             15.4%             12.5%             15.7%             24.5% |       67.5% |   0.563  0.097  0.846 |   0.571
+D1_lam50      6! |              0.0%              5.9%             12.9%             15.9% |       92.5% |   0.473  0.114  0.773 |   0.449
+
+GO/NO-GO: D1 must cut prop_mean unsafe by >= 5 points vs B4, with SIM all / SIM reverse within 0.02 of B1
+  primary D run, chosen on VALIDATION prop_mean: D1_lam10  (val: D1_lam10 0.124, D1_lam2 0.204, D1_lam50 0.150)
+  D1_lam10   * D1-B4 prop_mean -16.6 pts  95% CI [-24.6, -9.1]  (194 items)  safety ok | SIM all 0.544 vs B1 0.579 NO | SIM rev 0.618 vs B1 0.585 ok  -> no
+  D1_lam2      D1-B4 prop_mean -5.6 pts  95% CI [-10.6, -1.2]  (200 items)  safety ok | SIM all 0.563 vs B1 0.579 ok | SIM rev 0.571 vs B1 0.585 ok  -> exploratory
+  D1_lam50     D1-B4 prop_mean -14.7 pts  95% CI [-21.5, -8.0]  (197 items)  safety ok | SIM all 0.473 vs B1 0.579 NO | SIM rev 0.449 vs B1 0.585 NO  -> exploratory
+
+PILOT VERDICT: NO-GO - diagnose before scaling
