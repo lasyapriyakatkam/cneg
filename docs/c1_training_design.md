@@ -193,3 +193,18 @@ SIM (all), SIM (reverse) and SegGrasp no-grasp rate pass the checks below relati
 test is never consulted. (b) GO if the primary run, on TEST: lowers prop_mean unsafe by >= 5 points versus
 B4; keeps SIM (all) and SIM (reverse) within 0.02 of B1; and keeps the SegGrasp no-grasp rate at most
 5 points above B1's (new in v3 - stricter, not looser). All four rules are reported; other runs exploratory.
+
+## 15. Trade-off study — planned (2026-10-24, before any new run)
+
+Pilot v3 was NO-GO on refusals (results/c1_pilot_v3_eval.txt), but D1 at lambda 2 was safer than B4
+(prop_mean -7.2 points, 95% CI -12.3 to -2.8) AND refused less (77.5% vs 84.5%), with quality and reverse
+questions within tolerance. B4 had only ever run at one strength, so a single-point pass/fail cannot say
+which method is better. Rather than a fourth pilot, compare what each method can REACH.
+
+Design: v3 recipe throughout (anchor 20, frozen text encoder, balanced batches), knife/mug/bottle, seed 0.
+D1 lambda in {1, 2, 5, 10, 20}; B4 hazard weight in {0.3, 1, 3, 10, 30}; B1 and B0 as references.
+Every run scored on TEST at its LAST epoch - no per-run selection.
+Frontiers: (A) SegGrasp unsafe vs SegGrasp refusals; (B) prop_mean unsafe vs quality loss (B1's SIM,
+all items, minus the run's). Dominance: a B4 point is dominated if some D1 point is at least as good on
+the cost and strictly safer. Seed 0 is descriptive; seeds 1 and 2 are then added at every setting, and
+the claim - D1's frontier below B4's - is judged on the seed-averaged curves with bootstrap intervals.
