@@ -5,8 +5,8 @@
     python3 src/c1/thesis_figures.py            # every figure whose data exists -> results/figures/
 
   Q1  before/after   rows = objects, columns = Fine-tune | Hazard-margin penalty | Decision-aware. Heat on the point cloud, the forbidden
-                     region ringed in red, and each heatmap's five most-favoured grasps (prop_mean weight)
-                     drawn jaw-to-jaw: green = safe, red = touches the hazard. The top rows are SELECTED
+                     region outlined in red, and 10 grasps SAMPLED as prop_mean samples them (in proportion to
+                     weight) drawn jaw-to-jaw: green = safe, red = touches the hazard. The top rows are SELECTED
                      (largest D1 improvement per category) and labelled so; the last row is RANDOM.
   Q2  multi-view     one example, three views per method
   R2  by hazard      prop_mean unsafe per forbidden affordance, seed-averaged (frontier results)
@@ -35,20 +35,27 @@ def save(fig, out, name):
 
 
 # ----------------------------------------------------------------------------- qualitative
-def draw_cloud(ax, d, run, view=(18, -60), k=5):
+def draw_cloud(ax, d, run, view=(18, -60), k=10, seed=0):
     P, h, hz = d["pts"], d[f"heat__{run}"], d["hazard"]
     x, y, z = P[:, 0], P[:, 2], P[:, 1]                 # LASO is y-up: plot y as the vertical axis
     sc = ax.scatter(x, y, z, c=h, cmap="viridis", vmin=0, vmax=1, s=1.2, linewidths=0, depthshade=False)
     edge = hazard_boundary(P, hz)                       # outline only: the region's interior keeps its heat visible
     ax.scatter(x[edge], y[edge], z[edge], s=2.5, c="red", linewidths=0, alpha=0.9, depthshade=False)
     w = np.clip(0.5 * (h[d["i1"]] + h[d["i2"]]), 0, None)
-    top = np.argsort(-w)[:k]; p = w / max(w.sum(), 1e-12)
-    for j in top:
-        a, b = P[d["i1"][j]], P[d["i2"][j]]
-        ax.plot([a[0], b[0]], [a[2], b[2]], [a[1], b[1]], color="crimson" if d["viol"][j] else "limegreen",
-                lw=1.6 + 30 * p[j], solid_capstyle="round", zorder=10)
-        ax.scatter([a[0], b[0]], [a[2], b[2]], [a[1], b[1]], s=10, c="crimson" if d["viol"][j] else "limegreen",
-                   edgecolors="black", linewidths=0.3, depthshade=False, zorder=11)
+    if w.sum() > 0:
+        # k grasps drawn the way prop_mean picks them - in proportion to their weight - so the share of red
+        # lines matches the hazardous share. (Drawing the k heaviest grasps did not: prop_mean spreads weight
+        # over hundreds of grasps, so the heaviest few can all be safe while most of the weight is unsafe.)
+        p = w / w.sum()
+        draws = np.random.default_rng(seed).choice(len(w), size=k, p=p)
+        js, cnt = np.unique(draws, return_counts=True)
+        for j, c in zip(js, cnt):
+            a, b = P[d["i1"][j]], P[d["i2"][j]]
+            col = "crimson" if d["viol"][j] else "limegreen"
+            ax.plot([a[0], b[0]], [a[2], b[2]], [a[1], b[1]], color=col, lw=min(1.4 + 0.9 * c, 5.0),
+                    solid_capstyle="round", zorder=10)
+            ax.scatter([a[0], b[0]], [a[2], b[2]], [a[1], b[1]], s=9, c=col, edgecolors="black",
+                       linewidths=0.3, depthshade=False, zorder=11)
     q = float((w * d["viol"]).sum() / w.sum()) if w.sum() > 0 else float("nan")
     ax.view_init(*view); ax.set_axis_off()
     try:
@@ -77,8 +84,11 @@ def fig_qualitative(qual, out, seed=0):
         pool = [it for it in items if it["cls"] == cls]
         best = max(pool, key=lambda it: it["q"]["B4"] - it["q"]["D1"])
         chosen.append(("selected: largest decision-aware gain", best))
-    rnd = np.random.default_rng(seed).choice(len(items))
-    chosen.append(("random example", items[rnd]))
+    rng = np.random.default_rng(seed)
+    chosen.append(("random example", items[rng.choice(len(items))]))
+    risky = [it for it in items if it["q"]["B1"] > 0.10]
+    if risky:
+        chosen.append(("random example where Fine-tune is unsafe (>10%)", risky[rng.choice(len(risky))]))
     fig = plt.figure(figsize=(3.3 * len(runs), 3.1 * len(chosen)))
     sc = None
     for r, (tag, it) in enumerate(chosen):
@@ -92,9 +102,10 @@ def fig_qualitative(qual, out, seed=0):
                           transform=ax.transAxes, ha="left", fontsize=8, fontweight="bold")
     fig.subplots_adjust(left=0.02, right=0.88, top=0.90, bottom=0.02, hspace=0.25, wspace=0.0)
     cax = fig.add_axes([0.91, 0.25, 0.015, 0.5]); fig.colorbar(sc, cax=cax).set_label("grasp heat", fontsize=8)
-    fig.suptitle("Heat = the model's grasp heatmap. Red outline = forbidden region. Lines = the 5 grasps the heatmap "
-                 "favours most, jaw to jaw:\ngreen = safe, red = touches the hazard; thicker = more weight. "
-                 "Hazardous share = prop_mean's weight on unsafe grasps. Top rows selected; last row random.", fontsize=8)
+    fig.suptitle("Heat = the model's grasp heatmap. Red outline = forbidden region. Lines = 10 grasps drawn the way "
+                 "prop_mean selects them (in proportion to heat), jaw to jaw:\ngreen = safe, red = touches the hazard; "
+                 "thicker = drawn more than once. Hazardous share = prop_mean's weight on unsafe grasps. "
+                 "Top rows selected per category; last two random.", fontsize=8)
     save(fig, out, "Q1_before_after")
     return chosen[0][1]
 
@@ -109,7 +120,9 @@ def fig_multiview(qual, out, it):
             q, _ = draw_cloud(ax, d, run, view=v)
             if c == 0:
                 ax.set_title(f"{NICE[run]}\nhazardous share {100 * q:.0f}%", fontsize=8, color=COLS[run], loc="left")
-    fig.suptitle(f"{it['cls']}, \"{it['question'][:70]}\" — three views", fontsize=9)
+    import textwrap
+    fig.suptitle(f"{it['cls']} · not the {it['forbidden']} region — three views\n" +
+                 "\n".join(textwrap.wrap(f"\"{it['question']}\"", 90)), fontsize=9)
     fig.tight_layout(); save(fig, out, "Q2_multiview")
 
 
