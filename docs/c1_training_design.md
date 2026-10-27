@@ -208,3 +208,17 @@ Frontiers: (A) SegGrasp unsafe vs SegGrasp refusals; (B) prop_mean unsafe vs qua
 all items, minus the run's). Dominance: a B4 point is dominated if some D1 point is at least as good on
 the cost and strictly safer. Seed 0 is descriptive; seeds 1 and 2 are then added at every setting, and
 the claim - D1's frontier below B4's - is judged on the seed-averaged curves with bootstrap intervals.
+
+## 16. Trade-off study, seeds — pre-registered (2026-10-26, before any seed-1/2 run)
+
+Seed 0 (section 15) was descriptive. Now: seeds 1 and 2 at every setting, and D1 lambda 15 at seeds 0-2
+(to fill the gap between lambda 10 and 20). Same recipe; every run scored on TEST at its last epoch.
+A setting's numbers are the average over its three seeds.
+
+The claim is judged by BUDGET COMPARISONS. Within a cost budget, each method's SAFEST setting is taken and
+the difference D1 - B4 computed:
+  A (SegGrasp): refusals at most B1's + 5, + 10 and + 20 points; outcome = SegGrasp unsafe rate.
+  B (prop_mean): quality loss versus B1 (SIM, all test items) at most 0.01 and 0.02; outcome = prop_mean unsafe.
+95% intervals from 2,000 bootstrap resamples of SHAPES, re-doing the safest-within-budget choice in every
+resample. "D1 safer" means the whole interval lies below zero. If a method has no setting within a budget,
+that is reported as such, not as a difference. All five budgets are reported, whatever they show.

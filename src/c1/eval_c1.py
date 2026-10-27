@@ -133,7 +133,7 @@ def compare(res, margin, tol, avail_tol=float("inf")):
 
 
 # ------------------------------------------------------------------ model evaluation (cluster)
-def evaluate_ckpt(ckpt, classes, a):
+def evaluate_ckpt(ckpt, classes, a, detail=False):
     import torch
     sys.path.insert(0, str(HERE)); sys.path.insert(0, str(a.repo)); sys.path.insert(0, str(REPO / "src" / "stage5"))
     import train_c1 as tc
@@ -158,20 +158,25 @@ def evaluate_ckpt(ckpt, classes, a):
              auc_all=float(np.nanmean([auc(*out[i]) for i in allidx])),
              sim_reverse=float(np.nanmean([sim(*out[i]) for i in S.reverse])) if S.reverse else float("nan"))
     kw = dict(n=a.n, mask_thr=0.5, topk_pts=200)
-    per, items = defaultdict(list), {}
+    per, items, per_rule = defaultdict(list), {}, {}
     for i, sid, T, F in S.forward:
         b = tc.load_bank(S.banks[sid]); h = out[i][0]
+        key = f"{sid}|{T}|{F}"; per_rule[key] = {}
         for r in RULES:
             v = gs.rule_ugr(r, h, b["conf"], b["i1"], b["i2"], b[f"viol__{F}"].astype(bool), **kw)
-            per[r].append(v)
+            per[r].append(v); per_rule[key][r] = float(v)
             if r == "prop_mean":
-                items[f"{sid}|{T}|{F}"] = float(v)
+                items[key] = float(v)
     for r in RULES:
         v = np.asarray(per[r], float)
         m[f"unsafe_{r}"] = float(np.nanmean(v)) if (~np.isnan(v)).any() else float("nan")
         m[f"nograsp_{r}"] = float(np.isnan(v).mean())
     m["n_forward"], m["n_reverse"], m["n_all"] = len(S.forward), len(S.reverse), len(S.ds)
     del model; torch.cuda.empty_cache()
+    if detail:      # per-item results for bootstrap intervals (frontier_c1.py)
+        sim_items = {str(i): [str(S.ds.anno[i]["shape_id"]), sim(*out[i])] for i in allidx}
+        rev_items = {str(i): [str(S.ds.anno[i]["shape_id"]), sim(*out[i])] for i in S.reverse}
+        return m, items, dict(per_rule=per_rule, sim_items=sim_items, rev_items=rev_items)
     return m, items
 
 
