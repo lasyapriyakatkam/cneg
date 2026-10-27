@@ -95,3 +95,8 @@ Refs: **E** = explainer Part 11, **N** = notes §17–§21, §23.11d.
   in a0bd299. That version with --rbs 0 (the default) is behaviourally identical for arms B1, B4 and D1
   (the only other change refactored B2's penalty into a helper), so pilot v1 is consistent. Lesson:
   commit training code BEFORE submitting the job that runs it.
+- **Evaluation must be seeded.** PointRefer's PointNet++ draws the FPS start with torch.randint
+  (LASO model/pointnet2_utils.py:75). The trainer seeds; eval_c1.py did not, so test numbers varied
+  between evaluation jobs. Measured on the Original model (2026-10-28): SegGrasp 27.5-29.6%, refusals
+  59.5-62.5%, prop_mean 35.62-36.06%, SIM 0.5905-0.5922; the same seed reproduces exactly. Fixed: seed 0
+  inside evaluate_ckpt, which also gives every model identical sampled points.

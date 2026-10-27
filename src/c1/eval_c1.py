@@ -143,6 +143,11 @@ def evaluate_ckpt(ckpt, classes, a, detail=False):
     model, _, dl = tc.build(SimpleNamespace(repo=a.repo, config=None, n_groups=a.n_groups, ckpt=Path(ckpt)), torch)
     model.to(dev).eval()
     S = tc.Sets(AffordQ, "test", a.banks, classes)
+    # PointRefer's PointNet++ draws its sampling start with torch.randint, so unseeded evaluation varies
+    # (measured: SegGrasp 27.5-29.6%, refusals 59.5-62.5%, prop_mean 35.62-36.06% across seeds). Fixing the
+    # seed here also gives every model the SAME sampled points (common random numbers).
+    seed = getattr(a, 'eval_seed', 0)
+    random.seed(seed); np.random.seed(seed); torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
     idx = sorted(set(range(len(S.ds))) | set(S.reverse) | {f[0] for f in S.forward})
     out = {}
     for s in range(0, len(idx), a.bs):
