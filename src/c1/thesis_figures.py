@@ -121,7 +121,7 @@ def fig_multiview(qual, out, it):
             if c == 0:
                 ax.set_title(f"{NICE[run]}\nhazardous share {100 * q:.0f}%", fontsize=8, color=COLS[run], loc="left")
     import textwrap
-    fig.suptitle(f"{it['cls']} · not the {it['forbidden']} region — three views\n" +
+    fig.suptitle(f"{it['cls']} · not the {it['forbidden']} region · three views\n" +
                  "\n".join(textwrap.wrap(f"\"{it['question']}\"", 90)), fontsize=9)
     fig.tight_layout(); save(fig, out, "Q2_multiview")
 
@@ -185,7 +185,7 @@ def fig_premise(prem, out):
             ax.bar(np.arange(len(hz)) + (j - 1) * wdt, 100 * M[:, j], wdt, color=col, label=lab)
         ax.set_xticks(range(len(hz))); ax.set_xticklabels([f"not {h}" for h in hz])
         ax.set_ylabel("unsafe grasps, prop_mean (%)"); ax.grid(axis="y", alpha=.3); ax.legend(fontsize=7)
-        ax.set_title("Even a perfect copy of the labels gives unsafe grasps — matching labels is the wrong goal", fontsize=8)
+        ax.set_title("Even a perfect copy of the labels gives unsafe grasps: matching labels is the wrong goal", fontsize=8)
         fig.tight_layout(); save(fig, out, "P2_perfect_labels")
 
 
