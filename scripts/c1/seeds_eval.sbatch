@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
-#SBATCH --time=05:00:00
+#SBATCH --time=03:55:00
 #SBATCH --exclude=a0016
 #SBATCH --output=/scratch/katkam_l_neu/cneg/logs/%x_%j.out
 # Score every frontier run at its last epoch (resumable), then report and plot (design doc section 16).
