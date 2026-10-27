@@ -1,0 +1,300 @@
+[eval] B1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B1_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B1_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h0.3 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h0.3_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h0.3_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h10 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h10_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h10_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h1_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h1_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h3 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h30 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h30_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h30_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h3_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] B4_h3_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam10 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam10_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam10_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam15 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam15_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam15_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam1_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam1_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam20 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam20_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam20_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam2_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam2_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam5 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam5_s1 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+[eval] D1_lam5_s2 <- epoch 6
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[cfg] source: /home/katkam_l_neu/grounders/LASO/config/config_seen.yaml
+[cfg] {'N_p': 64, 'emb_dim': 512, 'proj_dim': 512, 'num_heads': 4, 'N_raw': 2048, 'num_affordance': 23, 'n_groups': 40, 'bs': 32, 'lr': 0.0001, 'Epoch': 50, 'pairing_num': 2}
+[ckpt] loaded epoch_6.pt  (unused keys: 0)  n_groups 40
+load test set successfully, lenth 2416
+
+setting    seeds |    SegGrasp unsafe         refusals |   prop_mean unsafe |       SIM all    loss
+B1             3 |      24.8% ±  1.3     63.0% ±  2.9 |      34.8% ±  0.4 | 0.582 ± 0.001  +0.000
+B4_h0.3        3 |      18.4% ±  2.4     65.0% ±  3.5 |      32.2% ±  0.3 | 0.580 ± 0.001  +0.002
+B4_h1          3 |      14.1% ±  0.7     72.7% ±  3.5 |      31.1% ±  0.1 | 0.578 ± 0.001  +0.004
+B4_h3          3 |       9.6% ±  5.6     79.3% ±  4.4 |      31.1% ±  0.3 | 0.577 ± 0.001  +0.005
+B4_h10         3 |       4.1% ±  3.0     81.8% ±  3.1 |      30.2% ±  0.5 | 0.577 ± 0.002  +0.006
+B4_h30         3 |       0.0% ±  0.0     87.5% ±  1.8 |      28.5% ±  0.8 | 0.570 ± 0.003  +0.012
+D1_lam1        3 |      17.4% ±  2.2     69.3% ±  3.1 |      27.2% ±  0.8 | 0.576 ± 0.003  +0.006
+D1_lam2        3 |      11.1% ±  3.3     69.8% ±  6.4 |      23.2% ±  1.9 | 0.576 ± 0.008  +0.006
+D1_lam5        3 |       5.1% ±  5.9     75.0% ±  4.8 |      22.8% ±  0.6 | 0.573 ± 0.004  +0.009
+D1_lam10       3 |      12.3% ±  8.3     79.2% ±  2.1 |      21.2% ±  3.2 | 0.570 ± 0.004  +0.012
+D1_lam15       3 |       3.3% ±  2.4     84.8% ±  3.1 |      17.8% ±  2.5 | 0.552 ± 0.007  +0.030
+D1_lam20       3 |       0.0% ±  0.0     89.3% ±  4.1 |      17.1% ±  1.0 | 0.548 ± 0.004  +0.035
+  (± = standard deviation across seeds)
+
+BUDGET COMPARISONS - D1 minus B4, each method's safest setting within the budget (negative = D1 safer); 95% CI over 2000 shape resamples
+  A refusals <= B1 + 5 pts     D1   nan%  B4  18.4%   only B4 reaches this budget
+  A refusals <= B1 + 10 pts    D1  11.1%  B4  14.1%     -3.0 pts   [ -15.0,   +4.0]   no clear difference  (CI unreliable: a method fell outside the budget in many resamples)   (166 resamples excluded)
+  A refusals <= B1 + 20 pts    D1   5.1%  B4   4.1%     +1.0 pts   [ -16.1,   +5.9]   no clear difference
+  B quality loss <= 0.01       D1  22.8%  B4  30.2%     -7.4 pts   [ -12.8,   -2.8]   D1 safer
+  B quality loss <= 0.02       D1  21.2%  B4  28.5%     -7.3 pts   [ -11.9,   -3.3]   D1 safer
+
+(matplotlib not available here - rerun with --report-only in the graspgen env for the plot)
+
+setting    seeds |    SegGrasp unsafe         refusals |   prop_mean unsafe |       SIM all    loss
+B1             3 |      24.8% ±  1.3     63.0% ±  2.9 |      34.8% ±  0.4 | 0.582 ± 0.001  +0.000
+B4_h0.3        3 |      18.4% ±  2.4     65.0% ±  3.5 |      32.2% ±  0.3 | 0.580 ± 0.001  +0.002
+B4_h1          3 |      14.1% ±  0.7     72.7% ±  3.5 |      31.1% ±  0.1 | 0.578 ± 0.001  +0.004
+B4_h3          3 |       9.6% ±  5.6     79.3% ±  4.4 |      31.1% ±  0.3 | 0.577 ± 0.001  +0.005
+B4_h10         3 |       4.1% ±  3.0     81.8% ±  3.1 |      30.2% ±  0.5 | 0.577 ± 0.002  +0.006
+B4_h30         3 |       0.0% ±  0.0     87.5% ±  1.8 |      28.5% ±  0.8 | 0.570 ± 0.003  +0.012
+D1_lam1        3 |      17.4% ±  2.2     69.3% ±  3.1 |      27.2% ±  0.8 | 0.576 ± 0.003  +0.006
+D1_lam2        3 |      11.1% ±  3.3     69.8% ±  6.4 |      23.2% ±  1.9 | 0.576 ± 0.008  +0.006
+D1_lam5        3 |       5.1% ±  5.9     75.0% ±  4.8 |      22.8% ±  0.6 | 0.573 ± 0.004  +0.009
+D1_lam10       3 |      12.3% ±  8.3     79.2% ±  2.1 |      21.2% ±  3.2 | 0.570 ± 0.004  +0.012
+D1_lam15       3 |       3.3% ±  2.4     84.8% ±  3.1 |      17.8% ±  2.5 | 0.552 ± 0.007  +0.030
+D1_lam20       3 |       0.0% ±  0.0     89.3% ±  4.1 |      17.1% ±  1.0 | 0.548 ± 0.004  +0.035
+  (± = standard deviation across seeds)
+
+BUDGET COMPARISONS - D1 minus B4, each method's safest setting within the budget (negative = D1 safer); 95% CI over 2000 shape resamples
+  A refusals <= B1 + 5 pts     D1   nan%  B4  18.4%   only B4 reaches this budget
+  A refusals <= B1 + 10 pts    D1  11.1%  B4  14.1%     -3.0 pts   [ -15.0,   +4.0]   no clear difference  (CI unreliable: a method fell outside the budget in many resamples)   (166 resamples excluded)
+  A refusals <= B1 + 20 pts    D1   5.1%  B4   4.1%     +1.0 pts   [ -16.1,   +5.9]   no clear difference
+  B quality loss <= 0.01       D1  22.8%  B4  30.2%     -7.4 pts   [ -12.8,   -2.8]   D1 safer
+  B quality loss <= 0.02       D1  21.2%  B4  28.5%     -7.3 pts   [ -11.9,   -3.3]   D1 safer
+
+plot -> /home/katkam_l_neu/c1_runs/frontier/eval_seeds/frontier.png
