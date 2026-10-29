@@ -13,7 +13,7 @@ Uses the checkpoints eval_c1.py already chose (runs/eval/<name>.json). Test item
 A drop concentrated in 'forward' is the method working as designed (the pour anomaly showed even the
 labels are unsafe); a drop in 'other' is a training-recipe problem.
 """
-import argparse, json, sys
+import argparse, json, random, sys
 from collections import defaultdict
 from pathlib import Path
 from types import SimpleNamespace
@@ -68,6 +68,7 @@ def main():
         model, _, dl = tc.build(SimpleNamespace(repo=a.repo, config=None, n_groups=a.n_groups, ckpt=Path(r["ckpt"])), torch)
         model.to(dev).eval()
         per = defaultdict(list)
+        random.seed(0); np.random.seed(0); torch.manual_seed(0); torch.cuda.manual_seed_all(0)   # PointNet++ FPS is random; see GOTCHAS
         idx = list(range(len(S.ds)))
         for s in range(0, len(idx), a.bs):
             chunk = idx[s : s + a.bs]; items = [S.ds[i] for i in chunk]

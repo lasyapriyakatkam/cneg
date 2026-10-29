@@ -12,7 +12,7 @@ compressed file to --out/<sid>__<target>__<forbidden>.npz with:
   heat__<RUN> (N,)   each run's heatmap          question, cls
 and index.json with each run's prop_mean hazardous share q per item, for choosing examples honestly.
 """
-import argparse, json, sys
+import argparse, json, random, sys
 from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
@@ -48,6 +48,7 @@ def main():
     for name, ck in runs:
         model, _, dl = tc.build(SimpleNamespace(repo=a.repo, config=None, n_groups=a.n_groups, ckpt=ck), torch)
         model.to(dev).eval(); h_all = {}
+        random.seed(0); np.random.seed(0); torch.manual_seed(0); torch.cuda.manual_seed_all(0)   # PointNet++ FPS is random; see GOTCHAS
         for s in range(0, len(idx), a.bs):
             chunk = idx[s : s + a.bs]; items = [S.ds[i] for i in chunk]
             pts = torch.stack([dl.as_bcn(it[0], torch)[0] for it in items]).to(dev)
